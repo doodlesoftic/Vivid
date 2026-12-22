@@ -1,69 +1,90 @@
-import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CheckCircle2, Coins, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { UserLoginForm } from "@/components/auth/user-login-form";
+import { Card } from "@/components/ui/card";
+import { getSessionUser } from "@/lib/auth";
 
-export default function Home() {
+export default async function HomePage() {
+  const user = await getSessionUser();
+  if (user) {
+    if (user.role === "admin") redirect("/admin");
+    if (user.status === "approved") redirect("/tasks");
+    redirect("/pending");
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="flex min-h-screen flex-col justify-between bg-background">
+      <main className="mx-auto flex w-full max-w-[1080px] flex-1 items-center px-4 py-10 sm:px-6 md:py-16">
+        <section
+          aria-label="About Vivid and User Login"
+          className="grid w-full items-stretch gap-8 overflow-hidden rounded-[16px] border border-border-subtle bg-surface shadow-lifted md:grid-cols-12"
+        >
+          {/* Left: About the project */}
+          <div className="flex flex-col justify-between gap-8 bg-aegean p-8 text-linen md:col-span-7 md:p-10">
+            <div className="space-y-6">
+              <BrandLogo tone="light" />
+              <div className="space-y-3">
+                <h1 className="text-[28px] font-black leading-[1.12] tracking-[-0.02em] text-linen sm:text-[36px]">
+                  Complete verified tasks. Earn coins in your wallet.
+                </h1>
+                <p className="max-w-xl text-[15px] leading-relaxed text-linen/90">
+                  Vivid is a task and reward platform connecting approved members with curated
+                  assignments. Finish a task, submit proof, and receive coins as soon as an admin
+                  verifies your work.
+                </p>
+              </div>
+
+              <ul className="space-y-3 pt-2 text-[14px] text-linen/95">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-linen" aria-hidden="true" />
+                  <span>Browse active tasks with clear steps, rewards, and deadlines.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-linen" aria-hidden="true" />
+                  <span>Every account and proof submission is reviewed by an admin.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Coins className="mt-0.5 h-4 w-4 shrink-0 text-linen" aria-hidden="true" />
+                  <span>Track completed tasks, rejected tasks, and your coin wallet in one place.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="vivid-arch border border-surface/20 bg-surface/10 px-5 py-4 text-[13px] text-linen/90">
+              <p className="font-bold text-linen">Demo user account</p>
+              <p className="mt-0.5">
+                Email: <span className="font-medium">aarav@vivid.app</span> · Password:{" "}
+                <span className="font-medium">Vivid123!</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Right: User login */}
+          <div className="flex flex-col justify-center p-8 md:col-span-5 md:p-10">
+            <Card className="border-0 bg-transparent p-0 shadow-none">
+              <div className="mb-6 space-y-1.5">
+                <h2 className="type-section-title">User Login</h2>
+                <p className="text-[14px] text-muted-text">
+                  Sign in with your Vivid account to view tasks and your wallet.
+                </p>
+              </div>
+              <UserLoginForm />
+            </Card>
+          </div>
+        </section>
       </main>
+
+      {/* Light footer with Admin Login link */}
+      <footer className="pb-6 text-center">
+        <Link
+          href="/admin/login"
+          className="text-[13px] font-normal text-muted-text/80 transition-colors hover:text-aegean hover:underline"
+        >
+          Admin login
+        </Link>
+      </footer>
     </div>
   );
 }

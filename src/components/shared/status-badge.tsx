@@ -1,0 +1,109 @@
+import {
+  Ban,
+  CheckCircle2,
+  Clock,
+  FileClock,
+  PlayCircle,
+  XCircle,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import type { AccountStatus, SubmissionStatus, TaskStatus } from "@/lib/constants";
+
+export function AccountStatusBadge({ status }: { status: AccountStatus }) {
+  switch (status) {
+    case "approved":
+      return (
+        <Badge variant="success">
+          <CheckCircle2 aria-hidden="true" />
+          Approved
+        </Badge>
+      );
+    case "pending":
+      return (
+        <Badge variant="primary">
+          <Clock aria-hidden="true" />
+          Pending
+        </Badge>
+      );
+    case "rejected":
+      return (
+        <Badge variant="error">
+          <XCircle aria-hidden="true" />
+          Rejected
+        </Badge>
+      );
+    case "blocked":
+      return (
+        <Badge variant="error">
+          <Ban aria-hidden="true" />
+          Blocked
+        </Badge>
+      );
+  }
+}
+
+export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) {
+  switch (status) {
+    case "completed":
+      return (
+        <Badge variant="success">
+          <CheckCircle2 aria-hidden="true" />
+          Completed
+        </Badge>
+      );
+    case "under_review":
+      return (
+        <Badge variant="primary">
+          <FileClock aria-hidden="true" />
+          Under review
+        </Badge>
+      );
+    case "in_progress":
+      return (
+        <Badge variant="neutral">
+          <PlayCircle aria-hidden="true" />
+          In progress
+        </Badge>
+      );
+    case "rejected":
+      return (
+        <Badge variant="error">
+          <XCircle aria-hidden="true" />
+          Rejected
+        </Badge>
+      );
+  }
+}
+
+export function TaskStatusBadge({ status }: { status: TaskStatus }) {
+  switch (status) {
+    case "published":
+      return (
+        <Badge variant="success">
+          <CheckCircle2 aria-hidden="true" />
+          Published
+        </Badge>
+      );
+    case "draft":
+      return (
+        <Badge variant="neutral">
+          <Clock aria-hidden="true" />
+          Draft
+        </Badge>
+      );
+    case "unpublished":
+      return (
+        <Badge variant="primary">
+          <Clock aria-hidden="true" />
+          Unpublished
+        </Badge>
+      );
+    case "archived":
+      return (
+        <Badge variant="error">
+          <Ban aria-hidden="true" />
+          Archived
+        </Badge>
+      );
+  }
+}

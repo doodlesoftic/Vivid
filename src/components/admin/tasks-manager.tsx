@@ -1,0 +1,419 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Archive, Coins, Copy, Eye, EyeOff, Plus } from "lucide-react";
+import { toast } from "sonner";
+import {
+  createTaskAction,
+  duplicateTaskAction,
+  toggleTaskStatusAction,
+} from "@/app/actions/admin";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { TaskStatusBadge } from "@/components/shared/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { TaskRecord } from "@/lib/db";
+import { formatCoins, formatDate } from "@/lib/utils";
+
+export interface AdminTaskItem extends TaskRecord {
+  completedCount: number;
+  submissionCount: number;
+}
+
+export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
+  const router = useRouter();
+  const [showCreate, setShowCreate] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Add Task form state
+  const [form, setForm] = useState(() => {
+    const start = new Date();
+    const end = new Date(start.getTime() + 30 * 86400000);
+    return {
+      title: "",
+      shortDescription: "",
+      instructions: "",
+      category: "Feedback",
+      taskUrl: "https://",
+      coinReward: 25,
+      proofType: "screenshot" as "screenshot" | "text" | "both",
+      startsAt: start.toISOString().slice(0, 10),
+      endsAt: end.toISOString().slice(0, 10),
+      maxCompletions: 100,
+      difficulty: "easy" as "easy" | "medium" | "hard",
+      estMinutes: 5,
+      isFeatured: false,
+      status: "published" as "draft" | "published" | "unpublished",
+    };
+  });
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusyId("create");
+    const res = await createTaskAction({
+      ...form,
+      taskUrl: form.taskUrl === "https://" ? "" : form.taskUrl,
+    });
+    setBusyId(null);
+    if (!res.success) {
+      toast.error(res.error || "Could not create task");
+      return;
+    }
+    toast.success("Task created");
+    setShowCreate(false);
+    setForm({
+      ...form,
+      title: "",
+      shortDescription: "",
+      instructions: "",
+      taskUrl: "https://",
+    });
+    router.refresh();
+  };
+
+  const handleStatus = async (
+    taskId: string,
+    status: "published" | "unpublished" | "archived"
+  ) => {
+    setBusyId(taskId);
+    const res = await toggleTaskStatusAction({ taskId, status });
+    setBusyId(null);
+    if (!res.success) {
+      toast.error(res.error || "Could not update status");
+      return;
+    }
+    toast.success(`Task ${status}`);
+    router.refresh();
+  };
+
+  const handleDuplicate = async (taskId: string) => {
+    setBusyId(taskId);
+    const res = await duplicateTaskAction(taskId);
+    setBusyId(null);
+    if (!res.success) {
+      toast.error(res.error || "Could not duplicate task");
+      return;
+    }
+    toast.success("Task duplicated as draft");
+    router.refresh();
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Tasks"
+        description="Add new tasks, publish or unpublish assignments, and track completion slots."
+        actions={
+          <Button variant="cta" onClick={() => setShowCreate(true)}>
+            <Plus aria-hidden="true" />
+            Add task
+          </Button>
+        }
+      />
+
+      {tasks.length === 0 ? (
+        <EmptyState
+          title="No tasks yet"
+          description="Create your first task so approved users can start earning coins."
+          action={
+            <Button variant="cta" onClick={() => setShowCreate(true)}>
+              <Plus aria-hidden="true" />
+              Add task
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {tasks.map((task) => (
+            <Card key={task.id} className="flex flex-col justify-between p-5">
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="primary">{task.categoryName}</Badge>
+                    <TaskStatusBadge status={task.status} />
+                  </div>
+                  <Badge variant="accent">
+                    <Coins aria-hidden="true" />
+                    {formatCoins(task.coinReward)}
+                  </Badge>
+                </div>
+
+                <div>
+                  <h2 className="text-[18px] font-bold text-ink">{task.title}</h2>
+                  <p className="mt-1 text-[14px] text-muted-text">{task.shortDescription}</p>
+                </div>
+
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-text">
+                  <span>Proof: <strong className="text-ink capitalize">{task.proofType}</strong></span>
+                  <span>
+                    Slots:{" "}
+                    <strong className="text-ink tabular-nums">
+                      {task.completedCount}/{task.maxCompletions}
+                    </strong>
+                  </span>
+                  <span>Ends: <strong className="text-ink">{formatDate(task.endsAt)}</strong></span>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2 border-t border-border-subtle pt-4">
+                {task.status !== "published" && task.status !== "archived" && (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    isLoading={busyId === task.id}
+                    onClick={() => handleStatus(task.id, "published")}
+                  >
+                    <Eye aria-hidden="true" />
+                    Publish
+                  </Button>
+                )}
+                {task.status === "published" && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    isLoading={busyId === task.id}
+                    onClick={() => handleStatus(task.id, "unpublished")}
+                  >
+                    <EyeOff aria-hidden="true" />
+                    Unpublish
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  isLoading={busyId === task.id}
+                  onClick={() => handleDuplicate(task.id)}
+                >
+                  <Copy aria-hidden="true" />
+                  Duplicate
+                </Button>
+                {task.status !== "archived" && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    isLoading={busyId === task.id}
+                    onClick={() => handleStatus(task.id, "archived")}
+                  >
+                    <Archive aria-hidden="true" />
+                    Archive
+                  </Button>
+                )}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Add Task Modal with Live Preview */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add new task</DialogTitle>
+            <DialogDescription>
+              Fill in the task details. Published tasks appear immediately for approved users.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreate} className="grid gap-6 md:grid-cols-12">
+            <div className="space-y-3.5 md:col-span-7">
+              <div className="space-y-1.5">
+                <Label htmlFor="task-title">Task title</Label>
+                <Input
+                  id="task-title"
+                  required
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  placeholder="e.g. Share feedback on our new page"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="task-desc">Short description</Label>
+                <Textarea
+                  id="task-desc"
+                  required
+                  value={form.shortDescription}
+                  onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
+                  placeholder="Concise summary shown on the user task card..."
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="task-steps">Step-by-step instructions (one per line)</Label>
+                <Textarea
+                  id="task-steps"
+                  required
+                  value={form.instructions}
+                  onChange={(e) => setForm({ ...form, instructions: e.target.value })}
+                  placeholder={"Open the task link.\nComplete the action.\nUpload your proof."}
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-cat">Category</Label>
+                  <Input
+                    id="task-cat"
+                    required
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-reward">Coin reward</Label>
+                  <Input
+                    id="task-reward"
+                    type="number"
+                    min={1}
+                    required
+                    value={form.coinReward}
+                    onChange={(e) => setForm({ ...form, coinReward: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-proof">Proof type</Label>
+                  <select
+                    id="task-proof"
+                    value={form.proofType}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        proofType: e.target.value as "screenshot" | "text" | "both",
+                      })
+                    }
+                    className="h-11 w-full rounded-[10px] border border-border-subtle bg-surface px-3 text-[14px] text-ink"
+                  >
+                    <option value="screenshot">Screenshot</option>
+                    <option value="text">Text answer</option>
+                    <option value="both">Both</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-status">Initial status</Label>
+                  <select
+                    id="task-status"
+                    value={form.status}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        status: e.target.value as "draft" | "published" | "unpublished",
+                      })
+                    }
+                    className="h-11 w-full rounded-[10px] border border-border-subtle bg-surface px-3 text-[14px] text-ink"
+                  >
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="unpublished">Unpublished</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-start">Start date</Label>
+                  <Input
+                    id="task-start"
+                    type="date"
+                    required
+                    value={form.startsAt}
+                    onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-end">Deadline</Label>
+                  <Input
+                    id="task-end"
+                    type="date"
+                    required
+                    value={form.endsAt}
+                    onChange={(e) => setForm({ ...form, endsAt: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-max">Max completions</Label>
+                  <Input
+                    id="task-max"
+                    type="number"
+                    min={1}
+                    required
+                    value={form.maxCompletions}
+                    onChange={(e) =>
+                      setForm({ ...form, maxCompletions: Number(e.target.value) })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="task-url">Task link (optional)</Label>
+                  <Input
+                    id="task-url"
+                    type="url"
+                    value={form.taskUrl}
+                    onChange={(e) => setForm({ ...form, taskUrl: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Live card preview */}
+            <div className="md:col-span-5">
+              <p className="mb-2 text-[12px] font-bold uppercase tracking-wide text-muted-text">
+                Live user card preview
+              </p>
+              <Card className="overflow-hidden p-0">
+                <div className="flex h-32 items-center justify-center bg-aegean text-linen">
+                  <Coins className="h-10 w-10" aria-hidden="true" />
+                </div>
+                <CardHeader className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="primary">{form.category || "Category"}</Badge>
+                    <Badge variant="accent">+{form.coinReward || 0} coins</Badge>
+                  </div>
+                  <CardTitle className="mt-2 text-[17px]">
+                    {form.title || "Your task title"}
+                  </CardTitle>
+                  <CardDescription className="line-clamp-3">
+                    {form.shortDescription || "Short description appears here for approved users."}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-center justify-between border-t border-border-subtle px-4 py-3 text-[12px] text-muted-text">
+                  <span className="capitalize">Proof: {form.proofType}</span>
+                  <span>{form.maxCompletions} slots</span>
+                </CardContent>
+              </Card>
+            </div>
+
+            <DialogFooter className="md:col-span-12">
+              <Button type="button" variant="secondary" onClick={() => setShowCreate(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="cta" isLoading={busyId === "create"}>
+                Save task
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
