@@ -55,7 +55,7 @@ export function UserLoginForm() {
           id="user-email"
           type="email"
           autoComplete="email"
-          placeholder="aarav@vivid.app"
+          placeholder="you@example.com"
           className="h-12"
           hasError={!!errors.email}
           {...register("email")}

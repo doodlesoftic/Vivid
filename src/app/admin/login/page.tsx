@@ -28,12 +28,7 @@ export default async function AdminLoginPage() {
 
         <AdminLoginForm />
 
-        <div className="mt-5 rounded-[10px] bg-linen-subtle/70 px-3.5 py-2.5 text-center text-[13px] text-muted-text">
-          Demo admin: <strong className="text-ink">admin@vivid.app</strong> /{" "}
-          <strong className="text-ink">Admin123!</strong>
-        </div>
-
-        <div className="mt-5 text-center">
+        <div className="mt-6 text-center">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-[13px] text-muted-text hover:text-aegean"

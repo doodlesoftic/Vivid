@@ -468,3 +468,10 @@ on conflict (id) do nothing;
 insert into storage.buckets (id, name, public)
 values ('proofs', 'proofs', false)
 on conflict (id) do nothing;
+
+-- Enable Supabase Realtime on core tables
+alter publication supabase_realtime add table public.profiles;
+alter publication supabase_realtime add table public.tasks;
+alter publication supabase_realtime add table public.task_submissions;
+alter publication supabase_realtime add table public.wallet_transactions;
+alter publication supabase_realtime add table public.notifications;

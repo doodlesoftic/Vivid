@@ -48,10 +48,10 @@ export default async function HomePage() {
             </div>
 
             <div className="rounded-[14px] border border-surface/25 bg-surface/12 px-5 py-4 text-[13px] leading-relaxed text-linen/90">
-              <p className="font-bold text-linen">Demo user account</p>
+              <p className="font-bold text-linen">Admin-verified rewards</p>
               <p className="mt-1">
-                Email: <span className="font-medium text-linen">aarav@vivid.app</span> · Password:{" "}
-                <span className="font-medium text-linen">Vivid123!</span>
+                New accounts are reviewed before access. Coins are credited to your wallet only
+                after your task proof is approved.
               </p>
             </div>
           </div>
