@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type {
   AccountStatus,
@@ -116,9 +117,15 @@ export interface PublicProfile {
   balance: number;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR =
+  process.env.VERCEL === "1"
+    ? path.join(os.tmpdir(), "vivid-data")
+    : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "vivid-db.json");
 export const PROOF_UPLOAD_DIR = path.join(DATA_DIR, "proofs");
+
+// In-memory fallback for ephemeral serverless environments
+let memoryDb: VividDatabase | null = null;
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -518,24 +525,39 @@ function buildSeedDatabase(): VividDatabase {
 }
 
 export function readDb(): VividDatabase {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(PROOF_UPLOAD_DIR, { recursive: true });
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.mkdirSync(PROOF_UPLOAD_DIR, { recursive: true });
 
-  if (!fs.existsSync(DB_PATH)) {
-    const seed = buildSeedDatabase();
-    fs.writeFileSync(DB_PATH, JSON.stringify(seed, null, 2), "utf8");
-    return seed;
+    if (!fs.existsSync(DB_PATH)) {
+      const seed = memoryDb ?? buildSeedDatabase();
+      fs.writeFileSync(DB_PATH, JSON.stringify(seed, null, 2), "utf8");
+      memoryDb = seed;
+      return seed;
+    }
+
+    const raw = fs.readFileSync(DB_PATH, "utf8");
+    const parsed = JSON.parse(raw) as VividDatabase;
+    memoryDb = parsed;
+    return parsed;
+  } catch {
+    if (!memoryDb) {
+      memoryDb = buildSeedDatabase();
+    }
+    return memoryDb;
   }
-
-  const raw = fs.readFileSync(DB_PATH, "utf8");
-  return JSON.parse(raw) as VividDatabase;
 }
 
 export function writeDb(db: VividDatabase): void {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tempPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), "utf8");
-  fs.renameSync(tempPath, DB_PATH);
+  memoryDb = db;
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tempPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), "utf8");
+    fs.renameSync(tempPath, DB_PATH);
+  } catch {
+    // Keep updated state in memory if disk is read-only
+  }
 }
 
 export function getUserBalance(db: VividDatabase, userId: string): number {
