@@ -1,18 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { CheckCircle2, Coins, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Coins, LogOut, ShieldCheck } from "lucide-react";
+import { logoutAction } from "@/app/actions/auth";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserLoginForm } from "@/components/auth/user-login-form";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth";
 
 export default async function HomePage() {
   const user = await getSessionUser();
-  if (user) {
-    if (user.role === "admin") redirect("/admin");
-    if (user.status === "approved") redirect("/tasks");
-    redirect("/pending");
-  }
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-background">
@@ -70,6 +66,37 @@ export default async function HomePage() {
                   Sign in with your Vivid account to view tasks and your wallet.
                 </p>
               </div>
+
+              {user && (
+                <div className="mb-5 space-y-3 rounded-[12px] border border-aegean/30 bg-aegean-tint p-4 text-[14px]">
+                  <p className="text-ink">
+                    Signed in as <strong>{user.fullName}</strong> ({user.role}).
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="primary">
+                      <Link
+                        href={
+                          user.role === "admin"
+                            ? "/admin"
+                            : user.status === "approved"
+                              ? "/tasks"
+                              : "/pending"
+                        }
+                      >
+                        Go to {user.role === "admin" ? "Admin Portal" : "My Portal"}
+                        <ArrowRight aria-hidden="true" />
+                      </Link>
+                    </Button>
+                    <form action={logoutAction}>
+                      <Button type="submit" size="sm" variant="secondary">
+                        <LogOut aria-hidden="true" />
+                        Log out
+                      </Button>
+                    </form>
+                  </div>
+                </div>
+              )}
+
               <UserLoginForm />
             </Card>
           </div>
