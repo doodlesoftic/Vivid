@@ -12,11 +12,13 @@ export default async function UserTaskDetailPage({
   const { id } = await params;
   const db = readDb();
 
-  const task = db.tasks.find((t) => t.id === id && t.status === "published");
+  const sub = db.submissions.find((s) => s.taskId === id && s.userId === user.id);
+  const task = db.tasks.find(
+    (t) => t.id === id && (t.status === "published" || Boolean(sub))
+  );
   if (!task) notFound();
 
   const completed = getTaskCompletionCount(db, task.id);
-  const sub = db.submissions.find((s) => s.taskId === task.id && s.userId === user.id);
   const isExpired = new Date(task.endsAt).getTime() < new Date().getTime();
 
   return (
