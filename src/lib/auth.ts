@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { AccountStatus, UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +15,8 @@ export interface PublicProfile {
   balance: number;
 }
 
-export async function getSessionUser(): Promise<PublicProfile | null> {
+// Memoized per server request so layout + page share a single Supabase lookup
+export const getSessionUser = cache(async (): Promise<PublicProfile | null> => {
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -37,13 +39,6 @@ export async function getSessionUser(): Promise<PublicProfile | null> {
 
   if (!profile) return null;
 
-  const { data: txns } = await supabase
-    .from("wallet_transactions")
-    .select("amount")
-    .eq("user_id", profile.id);
-
-  const balance = (txns ?? []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
-
   return {
     id: profile.id,
     fullName: profile.full_name,
@@ -53,21 +48,21 @@ export async function getSessionUser(): Promise<PublicProfile | null> {
     status: profile.status as AccountStatus,
     statusReason: profile.status_reason,
     createdAt: profile.created_at,
-    balance,
+    balance: 0,
   };
-}
+});
 
-export async function requireApprovedUser(): Promise<PublicProfile> {
+export const requireApprovedUser = cache(async (): Promise<PublicProfile> => {
   const user = await getSessionUser();
   if (!user) redirect("/");
   if (user.role === "admin") redirect("/admin");
   if (user.status !== "approved") redirect("/pending");
   return user;
-}
+});
 
-export async function requireAdminUser(): Promise<PublicProfile> {
+export const requireAdminUser = cache(async (): Promise<PublicProfile> => {
   const user = await getSessionUser();
   if (!user) redirect("/admin/login");
   if (user.role !== "admin") redirect("/admin/login");
   return user;
-}
+});
