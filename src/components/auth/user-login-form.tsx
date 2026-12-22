@@ -38,24 +38,25 @@ export function UserLoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       {serverError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-[10px] border border-scarlet/30 bg-error-tint px-3.5 py-2.5 text-[14px] text-scarlet"
+          className="flex items-start gap-2.5 rounded-[10px] border border-scarlet/30 bg-error-tint px-3.5 py-3 text-[14px] text-scarlet"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{serverError}</span>
         </div>
       )}
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="user-email">Email address</Label>
         <Input
           id="user-email"
           type="email"
           autoComplete="email"
           placeholder="aarav@vivid.app"
+          className="h-12"
           hasError={!!errors.email}
           {...register("email")}
         />
@@ -66,7 +67,7 @@ export function UserLoginForm() {
         )}
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="user-password">Password</Label>
         <div className="relative">
           <Input
@@ -75,7 +76,7 @@ export function UserLoginForm() {
             autoComplete="current-password"
             placeholder="Enter your password"
             hasError={!!errors.password}
-            className="pr-11"
+            className="h-12 pr-12"
             {...register("password")}
           />
           <button
@@ -94,12 +95,14 @@ export function UserLoginForm() {
         )}
       </div>
 
-      <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={isSubmitting}>
-        <LogIn aria-hidden="true" />
-        Sign in
-      </Button>
+      <div className="pt-1">
+        <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={isSubmitting}>
+          <LogIn aria-hidden="true" />
+          Sign in
+        </Button>
+      </div>
 
-      <p className="pt-1 text-center text-[14px] text-muted-text">
+      <p className="text-center text-[14px] text-muted-text">
         New to Vivid?{" "}
         <Link href="/register" className="font-medium text-aegean hover:underline">
           Create an account
