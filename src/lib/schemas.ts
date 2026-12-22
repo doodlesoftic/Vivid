@@ -31,6 +31,7 @@ export const registerSchema = z
 
 export const taskFormSchema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(120),
+  imagePath: z.string().trim().optional().or(z.literal("")),
   shortDescription: z
     .string()
     .trim()

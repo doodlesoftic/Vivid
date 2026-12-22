@@ -9,6 +9,8 @@ import {
   Clock,
   Coins,
   ExternalLink,
+  ImagePlus,
+  Trash2,
   Upload,
   XCircle,
 } from "lucide-react";
@@ -62,8 +64,15 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
 
   const [proofText, setProofText] = useState(submission?.proofText || "");
   const [file, setFile] = useState<File | null>(null);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
+
+  const handleFileChange = (nextFile: File | null) => {
+    if (filePreview) URL.revokeObjectURL(filePreview);
+    setFile(nextFile);
+    setFilePreview(nextFile ? URL.createObjectURL(nextFile) : null);
+  };
 
   const handleConfirmStart = async () => {
     setStarting(true);
@@ -291,17 +300,53 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                 )}
 
                 {(task.proofType === "screenshot" || task.proofType === "both") && (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <Label htmlFor="proof-file">
-                      Screenshot proof (JPG, PNG, or WebP, max 5 MB)
+                      Add screenshot / image proof (JPG, PNG, or WebP, max 5 MB)
                     </Label>
+                    <label
+                      htmlFor="proof-file"
+                      className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-aegean/40 bg-aegean-tint/60 px-4 py-5 text-center transition-colors hover:border-aegean hover:bg-aegean-tint"
+                    >
+                      <ImagePlus className="h-7 w-7 text-aegean" aria-hidden="true" />
+                      <span className="text-[14px] font-medium text-aegean">
+                        {file ? "Change screenshot image" : "Click to add screenshot image"}
+                      </span>
+                      <span className="text-[12px] text-muted-text">
+                        JPG, PNG, or WebP · up to 5 MB
+                      </span>
+                    </label>
                     <input
                       id="proof-file"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => setFile(e.target.files?.[0] || null)}
-                      className="block w-full rounded-[10px] border border-border-subtle bg-surface p-2.5 text-[14px] text-ink file:mr-3 file:rounded-[8px] file:border-0 file:bg-aegean file:px-3 file:py-1.5 file:text-[13px] file:font-medium file:text-linen"
+                      onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
+                      className="sr-only"
                     />
+                    {filePreview && (
+                      <div className="relative overflow-hidden rounded-[12px] border border-border-subtle bg-surface p-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={filePreview}
+                          alt="Selected screenshot proof preview"
+                          className="max-h-56 w-full rounded-[8px] object-contain"
+                        />
+                        <div className="mt-2 flex items-center justify-between gap-2 px-1">
+                          <span className="truncate text-[12px] text-muted-text">
+                            {file?.name}
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleFileChange(null)}
+                          >
+                            <Trash2 aria-hidden="true" />
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

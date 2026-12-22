@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, Coins, Copy, Eye, EyeOff, Plus } from "lucide-react";
+import { Archive, Coins, Copy, Eye, EyeOff, ImagePlus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   createTaskAction,
@@ -38,6 +38,8 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
   const router = useRouter();
   const [showCreate, setShowCreate] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePath, setImagePath] = useState("");
 
   // Add Task form state
   const [form, setForm] = useState(() => {
@@ -61,11 +63,31 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
     };
   });
 
+  const handleImageUpload = async (file: File | null) => {
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/tasks/image", { method: "POST", body: fd });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        toast.error(data.error || "Image upload failed");
+        return;
+      }
+      setImagePath(data.url);
+      toast.success("Task image uploaded");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusyId("create");
     const res = await createTaskAction({
       ...form,
+      imagePath,
       taskUrl: form.taskUrl === "https://" ? "" : form.taskUrl,
     });
     setBusyId(null);
@@ -75,6 +97,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
     }
     toast.success("Task created");
     setShowCreate(false);
+    setImagePath("");
     setForm({
       ...form,
       title: "",
@@ -242,6 +265,28 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
               </div>
 
               <div className="space-y-1.5">
+                <Label htmlFor="task-image">Task image (optional)</Label>
+                <label
+                  htmlFor="task-image"
+                  className="flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-aegean/40 bg-aegean-tint/60 px-4 py-3 text-[14px] font-medium text-aegean hover:border-aegean hover:bg-aegean-tint"
+                >
+                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                  {uploadingImage
+                    ? "Uploading image..."
+                    : imagePath
+                      ? "Change task image"
+                      : "Add image"}
+                </label>
+                <input
+                  id="task-image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => void handleImageUpload(e.target.files?.[0] || null)}
+                  className="sr-only"
+                />
+              </div>
+
+              <div className="space-y-1.5">
                 <Label htmlFor="task-desc">Short description</Label>
                 <Textarea
                   id="task-desc"
@@ -381,9 +426,18 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
                 Live user card preview
               </p>
               <Card className="overflow-hidden p-0">
-                <div className="flex h-32 items-center justify-center bg-aegean text-linen">
-                  <Coins className="h-10 w-10" aria-hidden="true" />
-                </div>
+                {imagePath ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imagePath}
+                    alt="Task cover preview"
+                    className="h-32 w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-32 items-center justify-center bg-aegean text-linen">
+                    <Coins className="h-10 w-10" aria-hidden="true" />
+                  </div>
+                )}
                 <CardHeader className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="primary">{form.category || "Category"}</Badge>

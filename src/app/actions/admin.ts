@@ -166,7 +166,7 @@ export async function createTaskAction(rawInput: unknown): Promise<AdminActionRe
     .from("tasks")
     .insert({
       title: data.title,
-      image_path: categoryImageFallback(category.name),
+      image_path: data.imagePath || categoryImageFallback(category.name),
       short_description: data.shortDescription,
       instructions,
       category_id: category.id,
