@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { AccountStatus } from "@/lib/constants";
-import type { PublicProfile } from "@/lib/db";
+import type { PublicProfile } from "@/lib/auth";
 import { formatCoins, formatDate } from "@/lib/utils";
 
 const PAGE_SIZE = 8;

@@ -151,7 +151,9 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
                     <div>
                       <button
                         type="button"
-                        onClick={() => setPreviewUrl(`/api/proofs/${item.proofPath}`)}
+                        onClick={() =>
+                          setPreviewUrl(`/api/proofs/${encodeURIComponent(item.proofPath!)}`)
+                        }
                         className="inline-flex items-center gap-2 rounded-[10px] border border-aegean bg-aegean-tint px-3.5 py-2 text-[14px] font-medium text-aegean hover:bg-aegean/15"
                       >
                         <ImageIcon className="h-4 w-4" aria-hidden="true" />

@@ -3,14 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth";
 import type { AccountStatus, TaskStatus } from "@/lib/constants";
-import {
-  createId,
-  getTaskCompletionCount,
-  getUserBalance,
-  readDb,
-  writeDb,
-} from "@/lib/db";
 import { reasonSchema, taskFormSchema, walletAdjustmentSchema } from "@/lib/schemas";
+import { createClient } from "@/lib/supabase/server";
+import { categoryImageFallback } from "@/lib/types";
 
 export interface AdminActionResult {
   success: boolean;
@@ -38,36 +33,34 @@ export async function updateUserStatusAction(input: {
     }
   }
 
-  const db = readDb();
-  const profile = db.profiles.find((p) => p.id === input.userId && p.role === "user");
-  if (!profile) return { success: false, error: "User not found." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      status: input.status,
+      status_reason:
+        input.status === "approved" ? null : (input.reason || "").trim() || null,
+    })
+    .eq("id", input.userId)
+    .eq("role", "user");
 
-  profile.status = input.status;
-  profile.statusReason =
-    input.status === "approved" ? null : (input.reason || "").trim() || null;
+  if (error) return { success: false, error: error.message };
 
-  db.activityLogs.unshift({
-    id: createId("log"),
-    adminId: admin.id,
-    adminName: admin.fullName,
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
     action: `Set user status to ${input.status}`,
-    targetType: "user",
-    targetId: profile.id,
-    createdAt: new Date().toISOString(),
+    target_type: "user",
+    target_id: input.userId,
   });
 
   if (input.status === "approved") {
-    db.notifications.unshift({
-      id: createId("notif"),
-      userId: profile.id,
+    await supabase.from("notifications").insert({
+      user_id: input.userId,
       title: "Account approved",
       body: "Your Vivid account is approved. Start completing tasks to earn coins.",
-      isRead: false,
-      createdAt: new Date().toISOString(),
     });
   }
 
-  writeDb(db);
   revalidatePath("/admin");
   revalidatePath("/admin/users");
   return { success: true };
@@ -78,29 +71,21 @@ export async function bulkApproveUsersAction(userIds: string[]): Promise<AdminAc
   if (!admin) return { success: false, error: "Admin access required." };
   if (userIds.length === 0) return { success: false, error: "No users selected." };
 
-  const db = readDb();
-  let updated = 0;
-  for (const id of userIds) {
-    const profile = db.profiles.find((p) => p.id === id && p.role === "user");
-    if (profile && profile.status !== "approved") {
-      profile.status = "approved";
-      profile.statusReason = null;
-      updated += 1;
-    }
-  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ status: "approved", status_reason: null })
+    .in("id", userIds)
+    .eq("role", "user");
 
-  if (updated > 0) {
-    db.activityLogs.unshift({
-      id: createId("log"),
-      adminId: admin.id,
-      adminName: admin.fullName,
-      action: `Bulk approved ${updated} user(s)`,
-      targetType: "user",
-      targetId: "bulk",
-      createdAt: new Date().toISOString(),
-    });
-    writeDb(db);
-  }
+  if (error) return { success: false, error: error.message };
+
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
+    action: `Bulk approved ${userIds.length} user(s)`,
+    target_type: "user",
+    target_id: "bulk",
+  });
 
   revalidatePath("/admin");
   revalidatePath("/admin/users");
@@ -123,37 +108,15 @@ export async function adjustWalletAction(input: {
     return { success: false, error: parsed.error.issues[0]?.message || "Invalid adjustment." };
   }
 
-  const db = readDb();
-  const profile = db.profiles.find((p) => p.id === input.userId && p.role === "user");
-  if (!profile) return { success: false, error: "User not found." };
-
-  const currentBalance = getUserBalance(db, profile.id);
-  if (currentBalance + parsed.data.amount < 0) {
-    return { success: false, error: "Wallet balance cannot go below zero." };
-  }
-
-  db.walletTransactions.unshift({
-    id: createId("txn"),
-    userId: profile.id,
-    submissionId: null,
-    taskTitle: null,
-    amount: parsed.data.amount,
-    type: parsed.data.amount > 0 ? "admin_credit" : "admin_deduct",
-    note: parsed.data.note,
-    createdAt: new Date().toISOString(),
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("adjust_wallet", {
+    p_user_id: input.userId,
+    p_amount: parsed.data.amount,
+    p_note: parsed.data.note,
   });
 
-  db.activityLogs.unshift({
-    id: createId("log"),
-    adminId: admin.id,
-    adminName: admin.fullName,
-    action: `Wallet adjustment (${parsed.data.amount > 0 ? "+" : ""}${parsed.data.amount} coins)`,
-    targetType: "user",
-    targetId: profile.id,
-    createdAt: new Date().toISOString(),
-  });
+  if (error) return { success: false, error: error.message };
 
-  writeDb(db);
   revalidatePath("/admin");
   revalidatePath("/admin/users");
   revalidatePath("/wallet");
@@ -174,60 +137,65 @@ export async function createTaskAction(rawInput: unknown): Promise<AdminActionRe
     return { success: false, error: "Deadline must be after the start date." };
   }
 
-  const db = readDb();
-  let category = db.categories.find(
-    (c) => c.name.toLowerCase() === data.category.toLowerCase()
-  );
+  const supabase = await createClient();
+
+  let { data: category } = await supabase
+    .from("categories")
+    .select("id, name")
+    .ilike("name", data.category)
+    .maybeSingle();
+
   if (!category) {
-    category = { id: createId("cat"), name: data.category, isActive: true };
-    db.categories.push(category);
+    const { data: createdCat, error: catError } = await supabase
+      .from("categories")
+      .insert({ name: data.category, is_active: true })
+      .select("id, name")
+      .single();
+    if (catError || !createdCat) {
+      return { success: false, error: catError?.message || "Could not create category." };
+    }
+    category = createdCat;
   }
 
-  const imageByCategory: Record<string, string> = {
-    feedback: "/images/task-feedback.svg",
-    social: "/images/task-instagram.svg",
-    content: "/images/task-blog.svg",
-    surveys: "/images/task-survey.svg",
-    "bug report": "/images/task-bug.svg",
-  };
+  const instructions = data.instructions
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 
-  const task = {
-    id: createId("task"),
-    title: data.title,
-    imagePath: imageByCategory[category.name.toLowerCase()] || "/images/task-feedback.svg",
-    shortDescription: data.shortDescription,
-    instructions: data.instructions
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean),
-    categoryId: category.id,
-    categoryName: category.name,
-    taskUrl: data.taskUrl || "",
-    coinReward: data.coinReward,
-    proofType: data.proofType,
-    startsAt: new Date(data.startsAt).toISOString(),
-    endsAt: new Date(data.endsAt).toISOString(),
-    maxCompletions: data.maxCompletions,
-    difficulty: data.difficulty,
-    estMinutes: data.estMinutes,
-    isFeatured: data.isFeatured,
-    status: data.status,
-    createdBy: admin.id,
-    createdAt: new Date().toISOString(),
-  };
+  const { data: createdTask, error } = await supabase
+    .from("tasks")
+    .insert({
+      title: data.title,
+      image_path: categoryImageFallback(category.name),
+      short_description: data.shortDescription,
+      instructions,
+      category_id: category.id,
+      task_url: data.taskUrl || "",
+      coin_reward: data.coinReward,
+      proof_type: data.proofType,
+      starts_at: new Date(data.startsAt).toISOString(),
+      ends_at: new Date(data.endsAt).toISOString(),
+      max_completions: data.maxCompletions,
+      difficulty: data.difficulty,
+      est_minutes: data.estMinutes,
+      is_featured: data.isFeatured,
+      status: data.status,
+      created_by: admin.id,
+    })
+    .select("id, title")
+    .single();
 
-  db.tasks.unshift(task);
-  db.activityLogs.unshift({
-    id: createId("log"),
-    adminId: admin.id,
-    adminName: admin.fullName,
-    action: `Created task "${task.title}"`,
-    targetType: "task",
-    targetId: task.id,
-    createdAt: new Date().toISOString(),
+  if (error || !createdTask) {
+    return { success: false, error: error?.message || "Could not create task." };
+  }
+
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
+    action: `Created task "${createdTask.title}"`,
+    target_type: "task",
+    target_id: createdTask.id,
   });
 
-  writeDb(db);
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
   revalidatePath("/tasks");
@@ -241,22 +209,23 @@ export async function toggleTaskStatusAction(input: {
   const admin = await ensureAdmin();
   if (!admin) return { success: false, error: "Admin access required." };
 
-  const db = readDb();
-  const task = db.tasks.find((t) => t.id === input.taskId);
-  if (!task) return { success: false, error: "Task not found." };
+  const supabase = await createClient();
+  const { data: task, error } = await supabase
+    .from("tasks")
+    .update({ status: input.status })
+    .eq("id", input.taskId)
+    .select("id, title")
+    .single();
 
-  task.status = input.status;
-  db.activityLogs.unshift({
-    id: createId("log"),
-    adminId: admin.id,
-    adminName: admin.fullName,
+  if (error || !task) return { success: false, error: error?.message || "Task not found." };
+
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
     action: `Set task "${task.title}" to ${input.status}`,
-    targetType: "task",
-    targetId: task.id,
-    createdAt: new Date().toISOString(),
+    target_type: "task",
+    target_id: task.id,
   });
 
-  writeDb(db);
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
   revalidatePath("/tasks");
@@ -267,21 +236,36 @@ export async function duplicateTaskAction(taskId: string): Promise<AdminActionRe
   const admin = await ensureAdmin();
   if (!admin) return { success: false, error: "Admin access required." };
 
-  const db = readDb();
-  const task = db.tasks.find((t) => t.id === taskId);
-  if (!task) return { success: false, error: "Task not found." };
+  const supabase = await createClient();
+  const { data: task, error: fetchError } = await supabase
+    .from("tasks")
+    .select("*")
+    .eq("id", taskId)
+    .single();
 
-  const copy = {
-    ...task,
-    id: createId("task"),
+  if (fetchError || !task) return { success: false, error: "Task not found." };
+
+  const { error } = await supabase.from("tasks").insert({
     title: `${task.title} (Copy)`,
-    status: "draft" as const,
-    createdBy: admin.id,
-    createdAt: new Date().toISOString(),
-  };
+    image_path: task.image_path,
+    short_description: task.short_description,
+    instructions: task.instructions,
+    category_id: task.category_id,
+    task_url: task.task_url,
+    coin_reward: task.coin_reward,
+    proof_type: task.proof_type,
+    starts_at: task.starts_at,
+    ends_at: task.ends_at,
+    max_completions: task.max_completions,
+    difficulty: task.difficulty,
+    est_minutes: task.est_minutes,
+    is_featured: task.is_featured,
+    status: "draft",
+    created_by: admin.id,
+  });
 
-  db.tasks.unshift(copy);
-  writeDb(db);
+  if (error) return { success: false, error: error.message };
+
   revalidatePath("/admin/tasks");
   return { success: true };
 }
@@ -292,67 +276,13 @@ export async function approveSubmissionAction(
   const admin = await ensureAdmin();
   if (!admin) return { success: false, error: "Admin access required." };
 
-  const db = readDb();
-  const sub = db.submissions.find((s) => s.id === submissionId);
-  if (!sub) return { success: false, error: "Submission not found." };
-
-  // Idempotent guard: approving twice credits coins ONLY ONCE
-  if (sub.status === "completed") {
-    return { success: true };
-  }
-  if (sub.status !== "under_review") {
-    return { success: false, error: "Only submissions under review can be approved." };
-  }
-
-  const task = db.tasks.find((t) => t.id === sub.taskId);
-  if (!task) return { success: false, error: "Task not found." };
-
-  if (getTaskCompletionCount(db, task.id) >= task.maxCompletions) {
-    return { success: false, error: "Maximum completions reached for this task." };
-  }
-
-  sub.status = "completed";
-  sub.rejectReason = null;
-  sub.reviewedAt = new Date().toISOString();
-  sub.reviewedBy = admin.id;
-
-  // Unique submission_id check on wallet transactions
-  const alreadyCredited = db.walletTransactions.some(
-    (txn) => txn.submissionId === sub.id
-  );
-  if (!alreadyCredited) {
-    db.walletTransactions.unshift({
-      id: createId("txn"),
-      userId: sub.userId,
-      submissionId: sub.id,
-      taskTitle: task.title,
-      amount: task.coinReward,
-      type: "task_reward",
-      note: "Reward for approved task submission",
-      createdAt: new Date().toISOString(),
-    });
-  }
-
-  db.notifications.unshift({
-    id: createId("notif"),
-    userId: sub.userId,
-    title: `Proof approved (+${task.coinReward} coins)`,
-    body: `Your proof for "${task.title}" was approved.`,
-    isRead: false,
-    createdAt: new Date().toISOString(),
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("approve_submission", {
+    p_submission_id: submissionId,
   });
 
-  db.activityLogs.unshift({
-    id: createId("log"),
-    adminId: admin.id,
-    adminName: admin.fullName,
-    action: `Approved submission (+${task.coinReward} coins)`,
-    targetType: "submission",
-    targetId: sub.id,
-    createdAt: new Date().toISOString(),
-  });
+  if (error) return { success: false, error: error.message };
 
-  writeDb(db);
   revalidatePath("/admin");
   revalidatePath("/admin/completions");
   revalidatePath("/admin/users");
@@ -374,37 +304,14 @@ export async function rejectSubmissionAction(input: {
     return { success: false, error: parsed.error.issues[0]?.message || "Reason is required." };
   }
 
-  const db = readDb();
-  const sub = db.submissions.find((s) => s.id === input.submissionId);
-  if (!sub || sub.status !== "under_review") {
-    return { success: false, error: "Submission is not awaiting review." };
-  }
-
-  sub.status = "rejected";
-  sub.rejectReason = parsed.data.reason;
-  sub.reviewedAt = new Date().toISOString();
-  sub.reviewedBy = admin.id;
-
-  db.notifications.unshift({
-    id: createId("notif"),
-    userId: sub.userId,
-    title: "Proof rejected",
-    body: `Reason: ${parsed.data.reason}`,
-    isRead: false,
-    createdAt: new Date().toISOString(),
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reject_submission", {
+    p_submission_id: input.submissionId,
+    p_reason: parsed.data.reason,
   });
 
-  db.activityLogs.unshift({
-    id: createId("log"),
-    adminId: admin.id,
-    adminName: admin.fullName,
-    action: "Rejected submission",
-    targetType: "submission",
-    targetId: sub.id,
-    createdAt: new Date().toISOString(),
-  });
+  if (error) return { success: false, error: error.message };
 
-  writeDb(db);
   revalidatePath("/admin");
   revalidatePath("/admin/completions");
   revalidatePath("/tasks");

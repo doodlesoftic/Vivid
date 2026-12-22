@@ -1,9 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clearSessionCookie, getSessionUser, setSessionCookie } from "@/lib/auth";
-import { createId, hashPassword, readDb, verifyPassword, writeDb } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
 import { loginSchema, registerSchema } from "@/lib/schemas";
+import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResult {
   success: boolean;
@@ -21,24 +21,36 @@ export async function loginUserAction(formData: {
     return { success: false, error: parsed.error.issues[0]?.message || "Invalid credentials." };
   }
 
-  const db = readDb();
-  const email = parsed.data.email.toLowerCase();
-  const user = db.profiles.find((p) => p.email.toLowerCase() === email);
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email.toLowerCase(),
+    password: parsed.data.password,
+  });
 
-  if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
+  if (error || !data.user) {
     return { success: false, error: "Invalid email or password." };
   }
 
-  if (user.role === "admin") {
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, status")
+    .eq("id", data.user.id)
+    .single();
+
+  if (!profile) {
+    await supabase.auth.signOut();
+    return { success: false, error: "Account profile not found." };
+  }
+
+  if (profile.role === "admin") {
+    await supabase.auth.signOut();
     return {
       success: false,
       error: "Please use the Admin Login link at the bottom of the page.",
     };
   }
 
-  await setSessionCookie(user.id, "user");
-
-  if (user.status === "approved") {
+  if (profile.status === "approved") {
     return { success: true, redirectTo: "/tasks" };
   }
   return { success: true, redirectTo: "/pending" };
@@ -56,33 +68,36 @@ export async function registerUserAction(formData: {
     return { success: false, error: parsed.error.issues[0]?.message || "Check your inputs." };
   }
 
-  const db = readDb();
-  const email = parsed.data.email.toLowerCase();
-  const phone = parsed.data.phone.trim();
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email.toLowerCase(),
+    password: parsed.data.password,
+    options: {
+      data: {
+        full_name: parsed.data.fullName.trim(),
+        phone: parsed.data.phone.trim(),
+      },
+    },
+  });
 
-  if (db.profiles.some((p) => p.email.toLowerCase() === email)) {
-    return { success: false, error: "An account with this email already exists." };
+  if (error) {
+    const msg = error.message.toLowerCase();
+    if (msg.includes("already") || msg.includes("registered")) {
+      return { success: false, error: "An account with this email already exists." };
+    }
+    if (msg.includes("phone") || msg.includes("duplicate")) {
+      return { success: false, error: "An account with this phone number already exists." };
+    }
+    return { success: false, error: error.message };
   }
-  if (db.profiles.some((p) => p.phone === phone)) {
-    return { success: false, error: "An account with this phone number already exists." };
+
+  if (!data.session) {
+    return {
+      success: false,
+      error: "Account created. Please confirm your email, then sign in.",
+    };
   }
 
-  const newUser = {
-    id: createId("user"),
-    fullName: parsed.data.fullName.trim(),
-    phone,
-    email,
-    passwordHash: hashPassword(parsed.data.password),
-    role: "user" as const,
-    status: "pending" as const,
-    statusReason: null,
-    createdAt: new Date().toISOString(),
-  };
-
-  db.profiles.unshift(newUser);
-  writeDb(db);
-
-  await setSessionCookie(newUser.id, "user");
   return { success: true, redirectTo: "/pending" };
 }
 
@@ -95,21 +110,33 @@ export async function loginAdminAction(formData: {
     return { success: false, error: "Invalid credentials." };
   }
 
-  const db = readDb();
-  const email = parsed.data.email.toLowerCase();
-  const user = db.profiles.find((p) => p.email.toLowerCase() === email);
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email.toLowerCase(),
+    password: parsed.data.password,
+  });
 
-  // Generic error for non-admins or wrong password
-  if (!user || user.role !== "admin" || !verifyPassword(parsed.data.password, user.passwordHash)) {
+  if (error || !data.user) {
     return { success: false, error: "Invalid credentials." };
   }
 
-  await setSessionCookie(user.id, "admin");
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, status")
+    .eq("id", data.user.id)
+    .single();
+
+  if (!profile || profile.role !== "admin" || profile.status !== "approved") {
+    await supabase.auth.signOut();
+    return { success: false, error: "Invalid credentials." };
+  }
+
   return { success: true, redirectTo: "/admin" };
 }
 
 export async function logoutAction() {
-  await clearSessionCookie();
+  const supabase = await createClient();
+  await supabase.auth.signOut();
   redirect("/");
 }
 

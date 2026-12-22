@@ -5,25 +5,32 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { readDb } from "@/lib/db";
+import { createClient } from "@/lib/supabase/server";
 
-export default function AdminDashboardPage() {
-  const db = readDb();
-  const users = db.profiles.filter((p) => p.role === "user");
+export default async function AdminDashboardPage() {
+  const supabase = await createClient();
+
+  const [{ data: usersData }, { data: tasksData }, { data: subsData }, { data: txnsData }] =
+    await Promise.all([
+      supabase.from("profiles").select("id, status").eq("role", "user"),
+      supabase.from("tasks").select("id, status"),
+      supabase.from("task_submissions").select("id, status, reviewed_at"),
+      supabase.from("wallet_transactions").select("amount").gt("amount", 0),
+    ]);
+
+  const users = usersData ?? [];
   const pendingUsers = users.filter((u) => u.status === "pending");
-  const publishedTasks = db.tasks.filter((t) => t.status === "published");
-  const pendingProofs = db.submissions.filter((s) => s.status === "under_review");
-  const coinsIssued = db.walletTransactions
-    .filter((t) => t.amount > 0)
-    .reduce((sum, t) => sum + t.amount, 0);
+  const publishedTasks = (tasksData ?? []).filter((t) => t.status === "published");
+  const subs = subsData ?? [];
+  const pendingProofs = subs.filter((s) => s.status === "under_review");
+  const coinsIssued = (txnsData ?? []).reduce((sum, t) => sum + Number(t.amount || 0), 0);
 
-  // Build 14-day completions series
   const now = new Date();
   const chartData = Array.from({ length: 14 }).map((_, i) => {
     const day = new Date(now.getTime() - (13 - i) * 86400000);
     const key = day.toISOString().slice(0, 10);
-    const count = db.submissions.filter(
-      (s) => s.status === "completed" && s.reviewedAt?.slice(0, 10) === key
+    const count = subs.filter(
+      (s) => s.status === "completed" && s.reviewed_at?.slice(0, 10) === key
     ).length;
     return {
       label: day.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
@@ -35,7 +42,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Admin Dashboard"
-        description="Monitor user approvals, active tasks, task completions, and coins issued."
+        description="Monitor user approvals, active tasks, task completions, and coins issued in real time."
         actions={
           <Button asChild variant="cta">
             <Link href="/admin/tasks">Add task</Link>

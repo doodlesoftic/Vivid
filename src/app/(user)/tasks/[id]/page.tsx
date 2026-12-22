@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { TaskDetailClient } from "@/components/user/task-detail-client";
 import { requireApprovedUser } from "@/lib/auth";
-import { getTaskCompletionCount, readDb } from "@/lib/db";
+import type { ProofType, SubmissionStatus } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/server";
+import { categoryImageFallback, normalizeInstructions } from "@/lib/types";
 
 export default async function UserTaskDetailPage({
   params,
@@ -10,41 +12,60 @@ export default async function UserTaskDetailPage({
 }) {
   const user = await requireApprovedUser();
   const { id } = await params;
-  const db = readDb();
+  const supabase = await createClient();
 
-  const sub = db.submissions.find((s) => s.taskId === id && s.userId === user.id);
-  const task = db.tasks.find(
-    (t) => t.id === id && (t.status === "published" || Boolean(sub))
-  );
-  if (!task) notFound();
+  const [{ data: task }, { data: sub }, { count: completedCount }] = await Promise.all([
+    supabase.from("tasks").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("task_submissions")
+      .select("id, status, proof_path, proof_text, reject_reason")
+      .eq("task_id", id)
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("task_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("task_id", id)
+      .eq("status", "completed"),
+  ]);
 
-  const completed = getTaskCompletionCount(db, task.id);
-  const isExpired = new Date(task.endsAt).getTime() < new Date().getTime();
+  if (!task || (task.status !== "published" && !sub)) {
+    notFound();
+  }
+
+  const { data: cat } = await supabase
+    .from("categories")
+    .select("name")
+    .eq("id", task.category_id)
+    .maybeSingle();
+
+  const categoryName = cat?.name || "General";
+  const isExpired = new Date(task.ends_at).getTime() < new Date().getTime();
 
   return (
     <TaskDetailClient
       task={{
         id: task.id,
         title: task.title,
-        imagePath: task.imagePath,
-        shortDescription: task.shortDescription,
-        instructions: task.instructions,
-        categoryName: task.categoryName,
-        taskUrl: task.taskUrl,
-        coinReward: task.coinReward,
-        proofType: task.proofType,
-        endsAt: task.endsAt,
-        slotsLeft: Math.max(0, task.maxCompletions - completed),
+        imagePath: task.image_path || categoryImageFallback(categoryName),
+        shortDescription: task.short_description,
+        instructions: normalizeInstructions(task.instructions),
+        categoryName,
+        taskUrl: task.task_url || "",
+        coinReward: task.coin_reward,
+        proofType: task.proof_type as ProofType,
+        endsAt: task.ends_at,
+        slotsLeft: Math.max(0, task.max_completions - (completedCount || 0)),
         isExpired,
       }}
       submission={
         sub
           ? {
               id: sub.id,
-              status: sub.status,
-              proofPath: sub.proofPath,
-              proofText: sub.proofText,
-              rejectReason: sub.rejectReason,
+              status: sub.status as SubmissionStatus,
+              proofPath: sub.proof_path,
+              proofText: sub.proof_text,
+              rejectReason: sub.reject_reason,
             }
           : null
       }

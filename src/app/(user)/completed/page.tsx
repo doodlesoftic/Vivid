@@ -7,19 +7,30 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireApprovedUser } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { createClient } from "@/lib/supabase/server";
 import { formatCoins, formatDateTime } from "@/lib/utils";
 
 export default async function CompletedTasksPage() {
   const user = await requireApprovedUser();
-  const db = readDb();
+  const supabase = await createClient();
 
-  const completed = db.submissions
-    .filter((s) => s.userId === user.id && s.status === "completed")
-    .map((s) => ({
-      ...s,
-      task: db.tasks.find((t) => t.id === s.taskId),
-    }));
+  const { data: subs } = await supabase
+    .from("task_submissions")
+    .select("id, task_id, reviewed_at")
+    .eq("user_id", user.id)
+    .eq("status", "completed")
+    .order("reviewed_at", { ascending: false });
+
+  const taskIds = Array.from(new Set((subs ?? []).map((s) => s.task_id)));
+  const { data: tasks } = taskIds.length
+    ? await supabase.from("tasks").select("id, title, coin_reward").in("id", taskIds)
+    : { data: [] as { id: string; title: string; coin_reward: number }[] };
+
+  const taskMap = new Map((tasks ?? []).map((t) => [t.id, t]));
+  const completed = (subs ?? []).map((s) => ({
+    ...s,
+    task: taskMap.get(s.task_id),
+  }));
 
   return (
     <div className="space-y-6">
@@ -42,26 +53,29 @@ export default async function CompletedTasksPage() {
       ) : (
         <div className="space-y-4">
           {completed.map((item) => (
-            <Card key={item.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <Card
+              key={item.id}
+              className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <SubmissionStatusBadge status="completed" />
                   <Badge variant="accent">
                     <Coins aria-hidden="true" />
-                    +{formatCoins(item.task?.coinReward || 0)} coins
+                    +{formatCoins(item.task?.coin_reward || 0)} coins
                   </Badge>
                 </div>
                 <h2 className="text-[18px] font-bold text-ink">
                   {item.task?.title || "Task"}
                 </h2>
-                {item.reviewedAt && (
+                {item.reviewed_at && (
                   <p className="text-[13px] text-muted-text">
-                    Approved on {formatDateTime(item.reviewedAt)}
+                    Approved on {formatDateTime(item.reviewed_at)}
                   </p>
                 )}
               </div>
               <Button asChild variant="secondary" size="sm">
-                <Link href={`/tasks/${item.taskId}`}>View details</Link>
+                <Link href={`/tasks/${item.task_id}`}>View details</Link>
               </Button>
             </Card>
           ))}

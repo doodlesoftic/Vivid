@@ -2,35 +2,41 @@ import {
   CompletionsManager,
   type ReviewQueueItem,
 } from "@/components/admin/completions-manager";
-import { readDb } from "@/lib/db";
+import type { SubmissionStatus } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/server";
 
-export default function AdminCompletionsPage() {
-  const db = readDb();
+export default async function AdminCompletionsPage() {
+  const supabase = await createClient();
 
-  // Oldest first for pending review queue
-  const items: ReviewQueueItem[] = [...db.submissions]
-    .sort((a, b) => {
-      const aTime = new Date(a.submittedAt || a.startedAt).getTime();
-      const bTime = new Date(b.submittedAt || b.startedAt).getTime();
-      return aTime - bTime;
-    })
-    .map((s) => {
-      const task = db.tasks.find((t) => t.id === s.taskId);
-      const user = db.profiles.find((p) => p.id === s.userId);
-      return {
-        id: s.id,
-        taskTitle: task?.title || "Task",
-        coinReward: task?.coinReward || 0,
-        userName: user?.fullName || "User",
-        userEmail: user?.email || "",
-        status: s.status,
-        proofPath: s.proofPath,
-        proofText: s.proofText,
-        rejectReason: s.rejectReason,
-        submittedAt: s.submittedAt,
-        reviewedAt: s.reviewedAt,
-      };
-    });
+  const [{ data: subs }, { data: tasks }, { data: profiles }] = await Promise.all([
+    supabase
+      .from("task_submissions")
+      .select("*")
+      .order("submitted_at", { ascending: true, nullsFirst: false }),
+    supabase.from("tasks").select("id, title, coin_reward"),
+    supabase.from("profiles").select("id, full_name, email"),
+  ]);
+
+  const taskMap = new Map((tasks ?? []).map((t) => [t.id, t]));
+  const userMap = new Map((profiles ?? []).map((u) => [u.id, u]));
+
+  const items: ReviewQueueItem[] = (subs ?? []).map((s) => {
+    const task = taskMap.get(s.task_id);
+    const user = userMap.get(s.user_id);
+    return {
+      id: s.id,
+      taskTitle: task?.title || "Task",
+      coinReward: task?.coin_reward || 0,
+      userName: user?.full_name || "User",
+      userEmail: user?.email || "",
+      status: s.status as SubmissionStatus,
+      proofPath: s.proof_path,
+      proofText: s.proof_text,
+      rejectReason: s.reject_reason,
+      submittedAt: s.submitted_at,
+      reviewedAt: s.reviewed_at,
+    };
+  });
 
   return <CompletionsManager items={items} />;
 }

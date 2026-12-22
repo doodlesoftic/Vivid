@@ -1,13 +1,30 @@
 import { WalletView } from "@/components/user/wallet-view";
 import { requireApprovedUser } from "@/lib/auth";
-import { getUserBalance, readDb } from "@/lib/db";
+import { createClient } from "@/lib/supabase/server";
+import type { WalletTransactionRecord } from "@/lib/types";
 
 export default async function UserWalletPage() {
   const user = await requireApprovedUser();
-  const db = readDb();
+  const supabase = await createClient();
 
-  const transactions = db.walletTransactions.filter((t) => t.userId === user.id);
-  const balance = getUserBalance(db, user.id);
+  const { data: rows } = await supabase
+    .from("wallet_transactions")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const transactions: WalletTransactionRecord[] = (rows ?? []).map((t) => ({
+    id: t.id,
+    userId: t.user_id,
+    submissionId: t.submission_id,
+    taskTitle: null,
+    amount: Number(t.amount || 0),
+    type: t.type as WalletTransactionRecord["type"],
+    note: t.note,
+    createdAt: t.created_at,
+  }));
+
+  const balance = transactions.reduce((sum, t) => sum + t.amount, 0);
   const totalEarned = transactions
     .filter((t) => t.amount > 0)
     .reduce((sum, t) => sum + t.amount, 0);
