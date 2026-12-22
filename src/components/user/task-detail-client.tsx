@@ -63,6 +63,7 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
   const [proofText, setProofText] = useState(submission?.proofText || "");
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
 
   const handleConfirmStart = async () => {
     setStarting(true);
@@ -77,10 +78,31 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
     router.refresh();
   };
 
-  const handleSubmitProof = async (e: React.FormEvent) => {
+  const handleRequestSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!submission) return;
+    if (
+      (task.proofType === "screenshot" || task.proofType === "both") &&
+      !file &&
+      !submission.proofPath
+    ) {
+      toast.error("Please upload a screenshot showing your proof.");
+      return;
+    }
+    if (
+      (task.proofType === "text" || task.proofType === "both") &&
+      proofText.trim().length < 3
+    ) {
+      toast.error("Please enter your written proof before submitting.");
+      return;
+    }
+    setSubmitConfirmOpen(true);
+  };
+
+  const handleSubmitProof = async () => {
+    if (!submission) return;
     setSubmitting(true);
+    setSubmitConfirmOpen(false);
 
     try {
       let uploadedPath: string | null = submission.proofPath;
@@ -250,7 +272,7 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
             )}
 
             {canSubmitProof && (
-              <form onSubmit={handleSubmitProof} className="space-y-4">
+              <form onSubmit={handleRequestSubmit} className="space-y-4">
                 <h2 className="type-section-title">
                   {submission.status === "rejected" ? "Resubmit proof" : "Submit proof"}
                 </h2>
@@ -362,6 +384,41 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
             </Button>
             <Button variant="cta" isLoading={starting} onClick={handleConfirmStart}>
               Yes, I confirm
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Submit Task Confirmation Popup */}
+      <Dialog open={submitConfirmOpen} onOpenChange={setSubmitConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Submit task for review?</DialogTitle>
+            <DialogDescription>
+              Please double-check that you have completed all task steps and your proof is clear.
+              Once submitted, an admin will review it and credit{" "}
+              <strong>{formatCoins(task.coinReward)} coins</strong> after approval.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-[12px] border border-border-subtle bg-linen-subtle/50 p-4 text-[14px]">
+            <p className="font-bold text-ink">{task.title}</p>
+            {file && (
+              <p className="mt-1 text-muted-text">
+                Screenshot attached: <strong className="text-ink">{file.name}</strong>
+              </p>
+            )}
+            {proofText.trim() && (
+              <p className="mt-1 line-clamp-2 text-muted-text">
+                Note: <span className="text-ink">{proofText.trim()}</span>
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setSubmitConfirmOpen(false)}>
+              Go back
+            </Button>
+            <Button variant="cta" isLoading={submitting} onClick={handleSubmitProof}>
+              Yes, submit task
             </Button>
           </DialogFooter>
         </DialogContent>
