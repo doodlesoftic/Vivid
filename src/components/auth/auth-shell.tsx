@@ -124,9 +124,15 @@ export function AuthShell({
                   Task &amp; Reward Portal
                 </span>
               </div>
-              <h1 className="text-[38px] font-black leading-[1.06] tracking-[-0.03em] text-white">
-                Complete tasks. Earn coins.
-              </h1>
+              <div className="space-y-2">
+                <h1 className="text-[38px] font-black leading-[1.06] tracking-[-0.03em] text-white">
+                  Complete tasks. Earn coins.
+                </h1>
+                <p className="max-w-[440px] text-[15px] leading-relaxed text-white/90">
+                  Finish simple verified tasks, submit proof, and collect coins straight into your
+                  wallet.
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-1 items-end justify-center py-4">
