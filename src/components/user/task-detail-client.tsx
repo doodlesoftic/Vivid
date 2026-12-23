@@ -200,6 +200,25 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
               <h1 className="type-page-title">{task.title}</h1>
               <p className="text-[15px] text-muted-text">{task.shortDescription}</p>
 
+              {task.taskUrl && (
+                <div className="flex flex-col gap-3 rounded-[14px] bg-aegean p-4 text-white sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/80">
+                      Step 1 · Required task link
+                    </p>
+                    <p className="truncate text-[14px] font-medium text-white">
+                      {task.taskUrl}
+                    </p>
+                  </div>
+                  <Button asChild variant="cta" className="shrink-0">
+                    <a href={task.taskUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink aria-hidden="true" />
+                      Open task link
+                    </a>
+                  </Button>
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-4 border-t border-border-subtle pt-4 text-[14px] text-muted-text">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4" aria-hidden="true" />
@@ -226,15 +245,6 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                   <li key={i}>{step}</li>
                 ))}
               </ol>
-
-              {task.taskUrl && (
-                <Button asChild variant="secondary" className="mt-2">
-                  <a href={task.taskUrl} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink aria-hidden="true" />
-                    Open task link
-                  </a>
-                </Button>
-              )}
             </CardContent>
           </Card>
         </div>
