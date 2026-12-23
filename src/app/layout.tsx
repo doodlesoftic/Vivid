@@ -18,8 +18,11 @@ export const metadata: Metadata = {
   },
   description: "Complete tasks, submit proof, and earn coins in your Vivid wallet.",
   icons: {
-    icon: "/images/vivid-logo-dark.png",
-    apple: "/images/vivid-logo-dark.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/vivid-icon.png", type: "image/png" },
+    ],
+    apple: "/images/vivid-icon.png",
   },
 };
 
