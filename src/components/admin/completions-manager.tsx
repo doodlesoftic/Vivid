@@ -131,11 +131,26 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
                     )}
                   </div>
 
-                  <div>
+                  <div className="space-y-2.5">
                     <h2 className="text-[18px] font-bold text-ink">{item.taskTitle}</h2>
-                    <p className="text-[14px] text-muted-text">
-                      {item.userName} · {item.userEmail}
-                    </p>
+                    <div className="inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-[10px] border border-aegean/25 bg-aegean-tint/60 px-3 py-2">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-aegean text-[12px] font-bold text-white"
+                      >
+                        {(item.userName || item.userEmail || "U")
+                          .trim()
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((p) => p[0])
+                          .join("")
+                          .toUpperCase()}
+                      </span>
+                      <span className="text-[15px] font-bold text-ink">{item.userName}</span>
+                      <span className="truncate text-[13px] text-muted-text">
+                        {item.userEmail}
+                      </span>
+                    </div>
                   </div>
 
                   {item.proofText && (
