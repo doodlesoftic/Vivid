@@ -75,13 +75,16 @@ export function PortalShell({
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Horizontal Top Navigation Bar (Desktop + Tablet + Mobile) */}
       <header className="sticky top-0 z-30 border-b border-white/15 bg-aegean text-white shadow-soft">
-        <div className="mx-auto flex h-[68px] w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           {/* Left: Brand Logo */}
-          <div className="flex shrink-0 items-center gap-3">
-            <Link href={items[0]?.href || "/"} className="flex items-center">
+          <div className="flex shrink-0 items-center gap-3.5">
+            <Link
+              href={items[0]?.href || "/"}
+              className="flex items-center rounded-[10px] py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            >
               <BrandLogo tone="light" compact className="[&_img]:h-11" />
             </Link>
-            <span className="hidden rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white lg:inline-flex">
+            <span className="hidden rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white lg:inline-flex">
               {portalLabel}
             </span>
           </div>
@@ -89,7 +92,7 @@ export function PortalShell({
           {/* Center: Horizontal Navigation Menu */}
           <nav
             aria-label={`${portalLabel} navigation`}
-            className="hidden min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto md:flex"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 py-1 md:flex"
           >
             {items.map((item) => {
               const Icon = ICONS[item.iconName];
@@ -102,7 +105,7 @@ export function PortalShell({
                   prefetch={true}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-[10px] px-3.5 py-2 text-[14px] font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                    "inline-flex shrink-0 items-center gap-2 rounded-[10px] px-3.5 py-2 text-[14px] font-semibold leading-none transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
                     active
                       ? "bg-scarlet text-white shadow-soft font-bold"
                       : "text-white/90 hover:bg-white/15 hover:text-white"
@@ -111,7 +114,7 @@ export function PortalShell({
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">{item.label}</span>
                   {showBadge && (
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-ink tabular-nums">
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold leading-none text-ink tabular-nums">
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
@@ -121,9 +124,9 @@ export function PortalShell({
           </nav>
 
           {/* Right: User & Logout / Mobile menu button */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-3.5">
             {userName && (
-              <div className="hidden text-right leading-tight xl:block">
+              <div className="hidden text-right leading-snug xl:block">
                 <p className="truncate text-[13px] font-bold text-white">{userName}</p>
                 {userMeta && <p className="truncate text-[11px] text-white/80">{userMeta}</p>}
               </div>
@@ -132,7 +135,7 @@ export function PortalShell({
               <button
                 type="button"
                 onClick={onLogout}
-                className="hidden items-center gap-1.5 rounded-[10px] border border-white/25 bg-white/10 px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-white/20 md:inline-flex"
+                className="hidden h-9 items-center gap-1.5 rounded-[10px] border border-white/25 bg-white/12 px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/22 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 md:inline-flex"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Log out</span>
