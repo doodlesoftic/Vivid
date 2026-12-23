@@ -80,8 +80,8 @@ export function PortalShell({
         aria-label={`${portalLabel} navigation`}
         className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-aegean/25 bg-aegean text-ink md:flex"
       >
-        <div className="flex h-[76px] items-center justify-between border-b border-ink/10 px-6">
-          <BrandLogo tone="light" className="[&_img]:h-12" />
+        <div className="flex h-[96px] items-center justify-center border-b border-ink/10 px-6 py-2">
+          <BrandLogo tone="light" className="[&_img]:h-18" />
         </div>
         <div className="px-6 pt-6 pb-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink/70">
@@ -143,8 +143,8 @@ export function PortalShell({
       </aside>
 
       {/* Mobile top bar */}
-      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-aegean px-4 text-ink md:hidden">
-        <BrandLogo tone="light" compact />
+      <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between bg-aegean px-4 text-ink md:hidden">
+        <BrandLogo tone="light" compact className="[&_img]:h-12" />
         <div className="flex items-center gap-2">
           <span className="text-[12px] font-semibold text-ink/80">{portalLabel}</span>
           <button
@@ -234,7 +234,7 @@ export function PortalShell({
       </DialogPrimitive.Root>
 
       {/* Main content */}
-      <main className="min-w-0 flex-1 pt-14 pb-20 md:ml-[264px] md:pt-0 md:pb-0">
+      <main className="min-w-0 flex-1 pt-16 pb-20 md:ml-[264px] md:pt-0 md:pb-0">
         <div className="mx-auto w-full max-w-[1220px] px-4 py-6 sm:px-6 md:px-10 md:py-9">
           {children}
         </div>

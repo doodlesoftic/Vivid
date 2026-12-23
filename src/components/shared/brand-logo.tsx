@@ -20,7 +20,7 @@ export function BrandLogo({ tone = "dark", compact = false, className }: BrandLo
         alt="Vivid"
         className={cn(
           "w-auto object-contain",
-          compact ? "h-8" : "h-10 sm:h-11"
+          compact ? "h-11" : "h-16 sm:h-20"
         )}
       />
     </span>
