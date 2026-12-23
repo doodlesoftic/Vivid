@@ -198,17 +198,17 @@ export default async function UserHomePage() {
           </p>
         </div>
 
-        <Card className="flex flex-wrap items-center justify-between gap-4 border-aegean bg-aegean p-5 text-white lg:col-span-5">
+        <Card className="flex flex-wrap items-center justify-between gap-4 border-[#D49B06] bg-gradient-to-br from-[#FDE68A] via-[#FACC15] to-[#EAB308] p-5 text-[#231900] shadow-sm lg:col-span-5">
           <div>
-            <p className="text-[12px] font-medium text-white/85">Coin balance</p>
-            <p className="mt-0.5 text-[30px] font-bold leading-none tabular-nums">
+            <p className="text-[12px] font-semibold text-[#3B2B00]">Coin balance</p>
+            <p className="mt-0.5 text-[30px] font-bold leading-none text-[#1F1600] tabular-nums">
               {formatCoins(balance)}
             </p>
-            <p className="mt-1.5 text-[12px] text-white/85">
+            <p className="mt-1.5 text-[12px] font-medium text-[#3B2B00]/90">
               +{formatCoins(earnedThisMonth)} earned this month
             </p>
           </div>
-          <Button asChild variant="cta" className="min-h-[44px]">
+          <Button asChild className="min-h-[44px] bg-[#231900] font-semibold text-[#FDE68A] hover:bg-[#3B2B00]">
             <Link href="/wallet">
               <Coins className="h-4 w-4" aria-hidden="true" />
               View wallet

@@ -142,16 +142,16 @@ export function WalletView({
 
       {/* 3 Stat Cards: Balance, Earned this month, Coins in review (no duplicate Total earned) */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="flex flex-col justify-between gap-3 border-aegean bg-aegean p-5 text-white">
+        <Card className="flex flex-col justify-between gap-3 border-[#D49B06] bg-gradient-to-br from-[#FDE68A] via-[#FACC15] to-[#EAB308] p-5 text-[#231900] shadow-sm">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] font-medium text-white/90">Available balance</span>
-            <Badge variant="accent">
-              <Coins aria-hidden="true" />
+            <span className="text-[13px] font-semibold text-[#3B2B00]">Available balance</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3B2B00]/12 px-2.5 py-1 text-[12px] font-bold text-[#231900]">
+              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
               Verified
-            </Badge>
+            </span>
           </div>
-          <CoinCounter value={balance} className="text-white" />
-          <p className="text-[12px] text-white/85">
+          <CoinCounter value={balance} className="text-[#1F1600]" />
+          <p className="text-[12px] font-medium text-[#3B2B00]/90">
             Credited after admin proof approval.
           </p>
         </Card>
