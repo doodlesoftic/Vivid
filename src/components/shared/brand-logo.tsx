@@ -11,7 +11,7 @@ export function BrandLogo({ compact = false, className }: BrandLogoProps) {
     <span className={cn("inline-flex items-center select-none", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/vivid-logo-orange.png"
+        src="/images/vivid-logo-f4790e.png"
         alt="Vivid"
         className={cn(
           "w-auto object-contain",
