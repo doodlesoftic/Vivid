@@ -89,7 +89,7 @@ export function AuthShell({
           style={{ backgroundColor: AUTH_COLORS.teal }}
         >
           <div className="flex w-full items-center justify-between px-5 pb-1">
-            <BrandLogo tone="light" compact />
+            <BrandLogo tone="dark" compact className="[&_img]:h-8" />
             <span
               className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold text-[#111718]"
               style={{ backgroundColor: AUTH_COLORS.lime }}
@@ -109,7 +109,7 @@ export function AuthShell({
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
-                <BrandLogo tone="light" className="[&_img]:h-16" />
+                <BrandLogo tone="dark" className="[&_img]:h-10" />
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold text-[#142326]"
                   style={{ backgroundColor: AUTH_COLORS.peach }}
