@@ -178,11 +178,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
       toast.error(res.error || "Could not delete task");
       return;
     }
-    if (res.archivedInstead) {
-      toast.info("Task has submissions, so it was archived instead of deleted.");
-    } else {
-      toast.success("Task deleted");
-    }
+    toast.success("Task permanently deleted. Users have been notified.");
     router.refresh();
   };
 
@@ -566,15 +562,16 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+      {/* Permanent Delete Confirmation Alert Dialog */}
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete task?</DialogTitle>
+            <DialogTitle>Delete this task permanently?</DialogTitle>
             <DialogDescription>
-              {deleteTarget && deleteTarget.submissionCount > 0
-                ? `"${deleteTarget.title}" already has ${deleteTarget.submissionCount} submission(s), so it will be safely archived to protect wallet history.`
-                : `Are you sure you want to permanently delete "${deleteTarget?.title}"? This action cannot be undone.`}
+              Are you sure you want to permanently delete &ldquo;{deleteTarget?.title}&rdquo;? It
+              will be removed from the database and users will receive a live alert saying{" "}
+              <strong>&ldquo;Task deleted by admin&rdquo;</strong>. Earned wallet coins are kept
+              safe.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -587,7 +584,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
               onClick={handleConfirmDelete}
             >
               <Trash2 aria-hidden="true" />
-              {deleteTarget && deleteTarget.submissionCount > 0 ? "Archive task" : "Delete task"}
+              Yes, delete permanently
             </Button>
           </DialogFooter>
         </DialogContent>

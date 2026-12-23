@@ -389,51 +389,24 @@ export async function updateTaskAction(
 
 export async function deleteTaskAction(
   taskId: string
-): Promise<AdminActionResult & { archivedInstead?: boolean }> {
+): Promise<AdminActionResult> {
   const admin = await ensureAdmin();
   if (!admin) return { success: false, error: "Admin access required." };
 
   const supabase = await createClient();
-
-  const { count } = await supabase
-    .from("task_submissions")
-    .select("id", { count: "exact", head: true })
-    .eq("task_id", taskId);
-
-  if ((count || 0) > 0) {
-    const { error: archError } = await supabase
-      .from("tasks")
-      .update({ status: "archived" })
-      .eq("id", taskId);
-
-    if (archError) return { success: false, error: archError.message };
-
-    await supabase.from("activity_logs").insert({
-      admin_id: admin.id,
-      action: "Archived task on delete (has submissions)",
-      target_type: "task",
-      target_id: taskId,
-    });
-
-    revalidatePath("/admin");
-    revalidatePath("/admin/tasks");
-    revalidatePath("/tasks");
-    return { success: true, archivedInstead: true };
-  }
-
-  const { error } = await supabase.from("tasks").delete().eq("id", taskId);
-  if (error) return { success: false, error: error.message };
-
-  await supabase.from("activity_logs").insert({
-    admin_id: admin.id,
-    action: "Deleted task",
-    target_type: "task",
-    target_id: taskId,
+  const { error } = await supabase.rpc("delete_task_permanently", {
+    p_task_id: taskId,
   });
+
+  if (error) return { success: false, error: error.message };
 
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
+  revalidatePath("/admin/completions");
   revalidatePath("/tasks");
+  revalidatePath("/completed");
+  revalidatePath("/rejected");
+  revalidatePath("/notifications");
   return { success: true };
 }
 
