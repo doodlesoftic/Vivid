@@ -14,7 +14,7 @@ export default async function UserTaskDetailPage({
   const { id } = await params;
   const supabase = await createClient();
 
-  const [{ data: task }, { data: sub }, { count: completedCount }] = await Promise.all([
+  const [{ data: task }, { data: sub }, { data: takenSlots }] = await Promise.all([
     supabase.from("tasks").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("task_submissions")
@@ -22,12 +22,15 @@ export default async function UserTaskDetailPage({
       .eq("task_id", id)
       .eq("user_id", user.id)
       .maybeSingle(),
-    supabase
-      .from("task_submissions")
-      .select("id", { count: "exact", head: true })
-      .eq("task_id", id)
-      .in("status", ["under_review", "completed"]),
+    supabase.rpc("get_task_taken_slots"),
   ]);
+
+  const completedCount =
+    Number(
+      ((takenSlots as Array<{ task_id: string; taken_count: number }> | null) ?? []).find(
+        (row) => row.task_id === id
+      )?.taken_count || 0
+    );
 
   if (!task || (task.status !== "published" && !sub)) {
     notFound();

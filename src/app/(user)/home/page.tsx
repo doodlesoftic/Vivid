@@ -48,10 +48,7 @@ export default async function UserHomePage() {
       .select("id, task_id, status, reject_reason, started_at, submitted_at, reviewed_at")
       .eq("user_id", user.id)
       .order("started_at", { ascending: false }),
-    supabase
-      .from("task_submissions")
-      .select("task_id")
-      .in("status", ["under_review", "completed"]),
+    supabase.rpc("get_task_taken_slots"),
     supabase
       .from("wallet_transactions")
       .select("id, submission_id, amount, type, note, created_at")
@@ -66,8 +63,8 @@ export default async function UserHomePage() {
   const txns = txnsData ?? [];
 
   const takenCountMap = new Map<string, number>();
-  for (const row of takenSubsData ?? []) {
-    takenCountMap.set(row.task_id, (takenCountMap.get(row.task_id) || 0) + 1);
+  for (const row of (takenSubsData as Array<{ task_id: string; taken_count: number }> | null) ?? []) {
+    takenCountMap.set(row.task_id, Number(row.taken_count || 0));
   }
 
   // Wallet balance & earned this month (local month boundary fallback via JS Date)

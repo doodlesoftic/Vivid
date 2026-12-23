@@ -25,10 +25,7 @@ export default async function UserTasksPage() {
       .from("task_submissions")
       .select("task_id, status")
       .eq("user_id", user.id),
-    supabase
-      .from("task_submissions")
-      .select("task_id")
-      .in("status", ["under_review", "completed"]),
+    supabase.rpc("get_task_taken_slots"),
     supabase
       .from("app_settings")
       .select("value")
@@ -41,8 +38,8 @@ export default async function UserTasksPage() {
     (mySubsData ?? []).map((s) => [s.task_id, s.status as SubmissionStatus])
   );
   const completedCountMap = new Map<string, number>();
-  for (const row of takenSubsData ?? []) {
-    completedCountMap.set(row.task_id, (completedCountMap.get(row.task_id) || 0) + 1);
+  for (const row of (takenSubsData as Array<{ task_id: string; taken_count: number }> | null) ?? []) {
+    completedCountMap.set(row.task_id, Number(row.taken_count || 0));
   }
 
   const items: UserTaskCardItem[] = (tasksData ?? [])

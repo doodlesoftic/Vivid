@@ -143,7 +143,7 @@ export function TasksBrowser({
                   : isExpired
                     ? "Expired"
                     : isFull
-                      ? "All slots filled"
+                      ? "Task completed"
                       : "Start";
 
             return (
