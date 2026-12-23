@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn, formatCoins } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 
@@ -7,6 +8,7 @@ interface StatCardProps {
   helperText?: string;
   tone?: "default" | "primary" | "accent" | "success";
   icon?: React.ReactNode;
+  href?: string;
   className?: string;
 }
 
@@ -16,14 +18,16 @@ export function StatCard({
   helperText,
   tone = "default",
   icon,
+  href,
   className,
 }: StatCardProps) {
   const formatted = typeof value === "number" ? formatCoins(value) : value;
 
-  return (
+  const content = (
     <Card
       className={cn(
-        "vivid-card-interactive flex flex-col gap-3 p-6",
+        "vivid-card-interactive flex h-full flex-col gap-3 p-6",
+        href && "cursor-pointer",
         tone === "primary" && "border-aegean bg-aegean text-white",
         tone === "accent" && "border-scarlet bg-lime-tint/70 text-ink",
         className
@@ -68,4 +72,17 @@ export function StatCard({
       )}
     </Card>
   );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="block rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aegean"
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }

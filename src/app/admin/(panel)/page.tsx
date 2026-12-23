@@ -61,28 +61,33 @@ export default async function AdminDashboardPage() {
         <StatCard
           label="Total users"
           value={users.length}
+          href="/admin/users"
           icon={<Users className="h-5 w-5" />}
         />
         <StatCard
           label="Pending approvals"
           value={pendingUsers.length}
+          href="/admin/users"
           tone={pendingUsers.length > 0 ? "accent" : "default"}
           icon={<Clock className="h-5 w-5" />}
         />
         <StatCard
           label="Published tasks"
           value={publishedTasks.length}
+          href="/admin/tasks"
           icon={<ListTodo className="h-5 w-5" />}
         />
         <StatCard
           label="Pending proofs"
           value={pendingProofs.length}
+          href="/admin/completions"
           tone={pendingProofs.length > 0 ? "accent" : "default"}
           icon={<FileCheck className="h-5 w-5" />}
         />
         <StatCard
           label="Coins issued"
           value={coinsIssued}
+          href="/admin/users"
           tone="primary"
           icon={<Coins className="h-5 w-5" />}
         />
