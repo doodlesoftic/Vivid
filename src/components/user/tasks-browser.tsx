@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Clock, Coins, Search } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
 import { PageHeader } from "@/components/shared/page-header";
 import { SubmissionStatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -113,65 +114,69 @@ export function TasksBrowser({
           description="Check back soon for new published tasks or clear your filters."
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((task) => (
-            <Card key={task.id} className="flex flex-col overflow-hidden p-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={task.imagePath}
-                alt={task.title}
-                className="h-44 w-full border-b border-border-subtle object-cover"
-              />
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="primary">{task.categoryName}</Badge>
-                  <Badge variant="accent">
-                    <Coins aria-hidden="true" />
-                    {formatCoins(task.coinReward)}
-                  </Badge>
+            <StaggerItem key={task.id} className="flex">
+              <Card className="vivid-card-interactive flex w-full flex-col overflow-hidden p-0">
+                <div className="relative overflow-hidden border-b border-border-subtle bg-linen-subtle/40">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={task.imagePath}
+                    alt={task.title}
+                    className="h-44 w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                  />
+                  <div className="absolute top-3 right-3">
+                    <Badge variant="accent" className="shadow-soft">
+                      <Coins aria-hidden="true" />
+                      +{formatCoins(task.coinReward)}
+                    </Badge>
+                  </div>
                 </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant="primary">{task.categoryName}</Badge>
+                    <span className="text-[12px] font-medium text-muted-text tabular-nums">
+                      {task.slotsLeft} slots left
+                    </span>
+                  </div>
 
-                <h2 className="mt-3 text-[18px] font-bold leading-snug text-ink">
-                  {task.title}
-                </h2>
-                <p className="mt-1.5 line-clamp-2 flex-1 text-[14px] text-muted-text">
-                  {task.shortDescription}
-                </p>
+                  <h2 className="mt-3 text-[18px] font-bold leading-snug tracking-[-0.015em] text-ink">
+                    {task.title}
+                  </h2>
+                  <p className="mt-1.5 line-clamp-2 flex-1 text-[14px] leading-relaxed text-muted-text">
+                    {task.shortDescription}
+                  </p>
 
-                <div className="mt-4 flex items-center justify-between text-[12px] text-muted-text">
-                  <span className="inline-flex items-center gap-1">
+                  <div className="mt-4 flex items-center gap-1.5 text-[12px] text-muted-text">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     Ends {formatDate(task.endsAt)}
-                  </span>
-                  <span className="font-medium text-ink tabular-nums">
-                    {task.slotsLeft} slots left
-                  </span>
-                </div>
+                  </div>
 
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle pt-4">
-                  {task.myStatus ? (
-                    <SubmissionStatusBadge status={task.myStatus} />
-                  ) : (
-                    <span className="text-[12px] capitalize text-muted-text">
-                      Proof: {task.proofType}
-                    </span>
-                  )}
-                  <Button asChild size="sm" variant={task.myStatus ? "secondary" : "primary"}>
-                    <Link href={`/tasks/${task.id}`}>
-                      {task.myStatus === "in_progress"
-                        ? "Submit proof"
-                        : task.myStatus === "rejected"
-                          ? "Resubmit"
-                          : task.myStatus
-                            ? "View task"
-                            : "Open task"}
-                    </Link>
-                  </Button>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle pt-4">
+                    {task.myStatus ? (
+                      <SubmissionStatusBadge status={task.myStatus} />
+                    ) : (
+                      <span className="text-[12px] capitalize text-muted-text">
+                        Proof: {task.proofType}
+                      </span>
+                    )}
+                    <Button asChild size="sm" variant={task.myStatus ? "secondary" : "primary"}>
+                      <Link href={`/tasks/${task.id}`}>
+                        {task.myStatus === "in_progress"
+                          ? "Submit proof"
+                          : task.myStatus === "rejected"
+                            ? "Resubmit"
+                            : task.myStatus
+                              ? "View task"
+                              : "Open task"}
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       )}
     </div>
   );

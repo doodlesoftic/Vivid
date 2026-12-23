@@ -23,7 +23,7 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "flex flex-col gap-3 p-6",
+        "vivid-card-interactive flex flex-col gap-3 p-6",
         tone === "primary" && "border-aegean bg-aegean text-linen",
         tone === "accent" && "border-scarlet/30",
         className

@@ -100,7 +100,7 @@ export default async function AdminDashboardPage() {
           <CardContent className="flex flex-1 flex-col gap-3">
             <Link
               href="/admin/users"
-              className="flex items-center justify-between rounded-[12px] border border-border-subtle bg-background/60 p-4 transition-colors hover:border-aegean hover:bg-aegean-tint"
+              className="vivid-card-interactive flex items-center justify-between rounded-[14px] border border-border-subtle bg-background/55 p-4 hover:border-aegean hover:bg-aegean-tint"
             >
               <div>
                 <p className="text-[14px] font-bold text-ink">User approvals</p>
@@ -113,7 +113,7 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/completions"
-              className="flex items-center justify-between rounded-[12px] border border-border-subtle bg-background/60 p-4 transition-colors hover:border-aegean hover:bg-aegean-tint"
+              className="vivid-card-interactive flex items-center justify-between rounded-[14px] border border-border-subtle bg-background/55 p-4 hover:border-aegean hover:bg-aegean-tint"
             >
               <div>
                 <p className="text-[14px] font-bold text-ink">Task completions</p>
@@ -126,12 +126,25 @@ export default async function AdminDashboardPage() {
 
             <Link
               href="/admin/tasks"
-              className="flex items-center justify-between rounded-[12px] border border-border-subtle bg-background/60 p-4 transition-colors hover:border-aegean hover:bg-aegean-tint"
+              className="vivid-card-interactive flex items-center justify-between rounded-[14px] border border-border-subtle bg-background/55 p-4 hover:border-aegean hover:bg-aegean-tint"
             >
               <div>
                 <p className="text-[14px] font-bold text-ink">Manage tasks</p>
                 <p className="text-[13px] text-muted-text">
                   {publishedTasks.length} published task(s)
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-aegean" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/admin/notifications"
+              className="vivid-card-interactive flex items-center justify-between rounded-[14px] border border-border-subtle bg-background/55 p-4 hover:border-aegean hover:bg-aegean-tint"
+            >
+              <div>
+                <p className="text-[14px] font-bold text-ink">Live alerts</p>
+                <p className="text-[13px] text-muted-text">
+                  New signups, starts &amp; cancellations
                 </p>
               </div>
               <ArrowRight className="h-4 w-4 text-aegean" aria-hidden="true" />

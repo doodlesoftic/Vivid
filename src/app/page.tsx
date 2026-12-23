@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Coins, LogOut, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Coins, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
-import { BrandLogo } from "@/components/shared/brand-logo";
 import { UserLoginForm } from "@/components/auth/user-login-form";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { FadeUp } from "@/components/shared/motion-primitives";
 import { Button } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/auth";
 
@@ -10,68 +11,92 @@ export default async function HomePage() {
   const user = await getSessionUser();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto flex w-full max-w-[1040px] flex-1 items-center justify-center px-4 py-8 sm:px-6 md:py-14">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-8 sm:px-6 md:py-12">
+      <FadeUp className="w-full max-w-[1080px]">
         <section
           aria-label="About Vivid and User Login"
-          className="grid w-full overflow-hidden rounded-[20px] border border-border-subtle bg-surface shadow-lifted md:grid-cols-12"
+          className="grid w-full overflow-hidden rounded-[24px] border border-border-subtle bg-surface shadow-lifted md:grid-cols-12"
         >
-          {/* Left: About the project */}
-          <div className="flex flex-col justify-between gap-10 bg-aegean p-8 text-linen sm:p-10 lg:p-12 md:col-span-7">
-            <div className="space-y-7">
-              <BrandLogo tone="light" />
+          {/* Left: Bold Mediterranean showcase block */}
+          <div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-aegean p-8 text-linen sm:p-10 lg:p-12 md:col-span-7">
+            {/* Subtle decorative arch silhouettes */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -bottom-24 h-72 w-72 vivid-arch bg-surface/8"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-10 right-10 h-16 w-16 rounded-full bg-scarlet/90"
+            />
+
+            <div className="relative z-10 space-y-7">
+              <div className="flex items-center justify-between gap-3">
+                <BrandLogo tone="light" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/15 px-3 py-1 text-[12px] font-medium text-linen">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Task &amp; Reward Portal
+                </span>
+              </div>
+
               <div className="space-y-4">
-                <h1 className="text-[28px] font-black leading-[1.15] tracking-[-0.02em] text-linen sm:text-[34px] lg:text-[38px]">
-                  Complete verified tasks. Earn coins in your wallet.
+                <h1 className="text-[30px] font-black leading-[1.1] tracking-[-0.03em] text-linen sm:text-[38px] lg:text-[42px]">
+                  Complete tasks.
+                  <br />
+                  Earn real coins.
                 </h1>
-                <p className="max-w-lg text-[15px] leading-[1.65] text-linen/90">
-                  Vivid is a task and reward platform connecting approved members with curated
-                  assignments. Finish a task, submit proof, and receive coins as soon as an admin
-                  verifies your work.
+                <p className="max-w-md text-[15px] leading-[1.65] text-linen/90">
+                  Vivid connects verified members with curated tasks. Finish the steps, upload clear
+                  proof, and earn coins straight into your wallet once approved.
                 </p>
               </div>
 
-              <ul className="space-y-3.5 text-[14px] leading-snug text-linen/95">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-linen" aria-hidden="true" />
-                  <span>Browse active tasks with clear steps, rewards, and deadlines.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-linen" aria-hidden="true" />
-                  <span>Every account and proof submission is reviewed by an admin.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Coins className="mt-0.5 h-4 w-4 shrink-0 text-linen" aria-hidden="true" />
-                  <span>Track completed tasks, rejected tasks, and your coin wallet in one place.</span>
-                </li>
-              </ul>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-[16px] bg-surface/12 p-4">
+                  <CheckCircle2 className="h-5 w-5 text-linen" aria-hidden="true" />
+                  <p className="mt-2.5 text-[14px] font-bold text-linen">Pick a task</p>
+                  <p className="mt-0.5 text-[12px] text-linen/80">Clear steps &amp; deadlines</p>
+                </div>
+                <div className="rounded-[16px] bg-surface/12 p-4">
+                  <ShieldCheck className="h-5 w-5 text-linen" aria-hidden="true" />
+                  <p className="mt-2.5 text-[14px] font-bold text-linen">Verified proof</p>
+                  <p className="mt-0.5 text-[12px] text-linen/80">Reviewed by admin</p>
+                </div>
+                <div className="rounded-[16px] bg-surface/12 p-4">
+                  <Coins className="h-5 w-5 text-linen" aria-hidden="true" />
+                  <p className="mt-2.5 text-[14px] font-bold text-linen">Earn coins</p>
+                  <p className="mt-0.5 text-[12px] text-linen/80">Live wallet balance</p>
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-[14px] border border-surface/25 bg-surface/12 px-5 py-4 text-[13px] leading-relaxed text-linen/90">
-              <p className="font-bold text-linen">Admin-verified rewards</p>
-              <p className="mt-1">
-                New accounts are reviewed before access. Coins are credited to your wallet only
-                after your task proof is approved.
-              </p>
+            <div className="relative z-10 flex flex-wrap items-center gap-4 text-[13px] text-linen/85">
+              <span>Admin-verified accounts</span>
+              <span aria-hidden="true">•</span>
+              <span>Real-time notifications</span>
+              <span aria-hidden="true">•</span>
+              <span>Transparent coin ledger</span>
             </div>
           </div>
 
-          {/* Right: User login */}
+          {/* Right: Clean User Login card */}
           <div className="flex flex-col justify-center bg-surface p-8 sm:p-10 lg:p-12 md:col-span-5">
             <div className="mx-auto w-full max-w-[360px] space-y-6">
               <div className="space-y-1.5">
-                <h2 className="text-[24px] font-black leading-tight tracking-[-0.02em] text-ink">
-                  User Login
+                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-aegean">
+                  Welcome back
+                </p>
+                <h2 className="text-[26px] font-black leading-tight tracking-[-0.025em] text-ink">
+                  Sign in to Vivid
                 </h2>
                 <p className="text-[14px] leading-relaxed text-muted-text">
-                  Sign in with your Vivid account to view tasks and your wallet.
+                  Enter your email and password to access your tasks and coin wallet.
                 </p>
               </div>
 
               {user && (
-                <div className="space-y-3 rounded-[12px] border border-aegean/25 bg-aegean-tint p-4 text-[14px]">
+                <div className="space-y-3 rounded-[14px] border border-aegean/25 bg-aegean-tint p-4 text-[14px]">
                   <p className="text-ink">
-                    Signed in as <strong>{user.fullName}</strong> ({user.role}).
+                    Signed in as <strong>{user.fullName}</strong>.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button asChild size="sm" variant="primary">
@@ -84,7 +109,7 @@ export default async function HomePage() {
                               : "/pending"
                         }
                       >
-                        Go to {user.role === "admin" ? "Admin Portal" : "My Portal"}
+                        Open {user.role === "admin" ? "Admin Portal" : "Dashboard"}
                         <ArrowRight aria-hidden="true" />
                       </Link>
                     </Button>
@@ -102,17 +127,7 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-      </main>
-
-      {/* Light footer with Admin Login link */}
-      <footer className="py-6 text-center">
-        <Link
-          href="/admin/login"
-          className="text-[13px] font-normal text-muted-text/80 transition-colors hover:text-aegean hover:underline"
-        >
-          Admin login
-        </Link>
-      </footer>
+      </FadeUp>
     </div>
   );
 }

@@ -78,17 +78,17 @@ export function PortalShell({
       {/* Desktop fixed blue sidebar */}
       <aside
         aria-label={`${portalLabel} navigation`}
-        className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col bg-aegean text-linen md:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col bg-aegean text-linen md:flex"
       >
-        <div className="flex h-16 items-center justify-between border-b border-surface/15 px-6">
+        <div className="flex h-[72px] items-center justify-between border-b border-surface/12 px-6">
           <BrandLogo tone="light" />
         </div>
-        <div className="px-6 pt-5 pb-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-linen/70">
+        <div className="px-6 pt-6 pb-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-linen/65">
             {portalLabel}
           </p>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3.5 py-2">
           {items.map((item) => {
             const Icon = ICONS[item.iconName];
             const active = isActive(item.href);
@@ -100,10 +100,10 @@ export function PortalShell({
                 prefetch={true}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-linen",
+                  "flex items-center justify-between gap-3 rounded-[12px] px-4 py-3 text-[14px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-linen",
                   active
-                    ? "bg-surface text-aegean shadow-soft"
-                    : "text-linen/90 hover:bg-surface/12 hover:text-linen"
+                    ? "bg-surface text-aegean shadow-soft font-bold"
+                    : "text-linen/88 hover:bg-surface/12 hover:text-linen"
                 )}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -234,8 +234,8 @@ export function PortalShell({
       </DialogPrimitive.Root>
 
       {/* Main content */}
-      <main className="min-w-0 flex-1 pt-14 pb-20 md:ml-[248px] md:pt-0 md:pb-0">
-        <div className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 md:px-8 md:py-8">
+      <main className="min-w-0 flex-1 pt-14 pb-20 md:ml-[264px] md:pt-0 md:pb-0">
+        <div className="mx-auto w-full max-w-[1220px] px-4 py-6 sm:px-6 md:px-10 md:py-9">
           {children}
         </div>
       </main>
