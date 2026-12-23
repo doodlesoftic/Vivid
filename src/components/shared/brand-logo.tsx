@@ -7,23 +7,22 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({ tone = "dark", compact = false, className }: BrandLogoProps) {
-  const isOnColor = tone === "light";
+  const src =
+    tone === "light"
+      ? "/images/vivid-logo-light.png"
+      : "/images/vivid-logo-dark.png";
+
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <span
-        aria-hidden="true"
+    <span className={cn("inline-flex items-center select-none", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt="Vivid"
         className={cn(
-          "relative flex h-9 w-9 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[8px]",
-          isOnColor ? "bg-surface text-ink" : "bg-aegean text-ink"
+          "w-auto object-contain",
+          compact ? "h-8" : "h-10 sm:h-11"
         )}
-      >
-        <span className="mb-1.5 h-3.5 w-3.5 rounded-full bg-scarlet" />
-      </span>
-      {!compact && (
-        <span className="text-[22px] font-black tracking-[-0.03em] leading-none text-ink">
-          Vivid
-        </span>
-      )}
+      />
     </span>
   );
 }

@@ -80,8 +80,8 @@ export function PortalShell({
         aria-label={`${portalLabel} navigation`}
         className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-aegean/25 bg-aegean text-ink md:flex"
       >
-        <div className="flex h-[72px] items-center justify-between border-b border-ink/10 px-6">
-          <BrandLogo tone="light" />
+        <div className="flex h-[76px] items-center justify-between border-b border-ink/10 px-6">
+          <BrandLogo tone="light" className="[&_img]:h-12" />
         </div>
         <div className="px-6 pt-6 pb-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink/70">
@@ -144,7 +144,7 @@ export function PortalShell({
 
       {/* Mobile top bar */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-aegean px-4 text-ink md:hidden">
-        <BrandLogo tone="light" />
+        <BrandLogo tone="light" compact />
         <div className="flex items-center gap-2">
           <span className="text-[12px] font-semibold text-ink/80">{portalLabel}</span>
           <button

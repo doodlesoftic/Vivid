@@ -17,6 +17,10 @@ export const metadata: Metadata = {
     template: "%s · Vivid",
   },
   description: "Complete tasks, submit proof, and earn coins in your Vivid wallet.",
+  icons: {
+    icon: "/images/vivid-logo-dark.png",
+    apple: "/images/vivid-logo-dark.png",
+  },
 };
 
 export default function RootLayout({
