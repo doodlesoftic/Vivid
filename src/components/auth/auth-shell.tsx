@@ -4,12 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LogOut, Sparkles } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
-import { CharacterStage } from "@/components/auth/character-stage";
-import { CustomCursor } from "@/components/auth/custom-cursor";
 import { FeatureCards } from "@/components/auth/feature-cards";
+import { TaskFlowStage } from "@/components/auth/task-flow-stage";
 import {
   AUTH_COLORS,
-  deriveMood,
   type AuthFormSignals,
   type AuthMode,
 } from "@/components/auth/poses";
@@ -55,8 +53,6 @@ export function AuthShell({
     setSignals((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const mood = deriveMood(signals);
-
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setSignals(INITIAL_SIGNALS);
@@ -78,8 +74,6 @@ export function AuthShell({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-white px-4 py-6 sm:px-6 md:py-10">
-      <CustomCursor />
-
       <section
         aria-label={mode === "signin" ? "Vivid Sign In" : "Vivid Sign Up"}
         onMouseEnter={() => updateSignals({ isHoveringPanel: true })}
@@ -104,7 +98,7 @@ export function AuthShell({
               Task &amp; Reward Portal
             </span>
           </div>
-          <CharacterStage compact mood={mood} caretRatio={signals.caretRatio} />
+          <TaskFlowStage compact />
         </div>
 
         {/* Desktop 58% Left Teal / 42% Right White split */}
@@ -135,8 +129,8 @@ export function AuthShell({
               </div>
             </div>
 
-            <div className="flex flex-1 items-end justify-center py-4">
-              <CharacterStage mood={mood} caretRatio={signals.caretRatio} />
+            <div className="flex flex-1 items-center justify-center py-6">
+              <TaskFlowStage />
             </div>
 
             <div className="pt-2">
