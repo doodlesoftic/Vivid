@@ -527,7 +527,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
                     className="h-32 w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-32 items-center justify-center bg-aegean text-ink">
+                  <div className="flex h-32 items-center justify-center bg-aegean text-white">
                     <Coins className="h-10 w-10" aria-hidden="true" />
                   </div>
                 )}

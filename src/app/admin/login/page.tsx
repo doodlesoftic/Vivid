@@ -17,16 +17,16 @@ export default async function AdminLoginPage() {
           <BrandLogo />
         </div>
         <div className="overflow-hidden rounded-[24px] border border-border-subtle bg-surface shadow-lifted">
-          <div className="flex items-center justify-between bg-aegean px-7 py-5 text-ink">
+          <div className="flex items-center justify-between bg-aegean px-7 py-5 text-white">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-ink/70">
+              <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-white/80">
                 Restricted Console
               </p>
-              <h1 className="mt-0.5 text-[22px] font-black tracking-[-0.02em] text-ink">
+              <h1 className="mt-0.5 text-[22px] font-black tracking-[-0.02em] text-white">
                 Admin Sign In
               </h1>
             </div>
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-scarlet text-ink">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-scarlet text-white">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>

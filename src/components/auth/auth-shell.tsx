@@ -111,7 +111,7 @@ export function AuthShell({
         <div className="grid lg:min-h-[760px] lg:grid-cols-[58%_42%]">
           <div
             style={{ backgroundColor: AUTH_COLORS.teal }}
-            className="hidden flex-col justify-between overflow-hidden px-10 pt-8 pb-7 text-[#111718] lg:flex"
+            className="hidden flex-col justify-between overflow-hidden px-10 pt-8 pb-7 text-white lg:flex"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
@@ -124,7 +124,7 @@ export function AuthShell({
                   Task &amp; Reward Portal
                 </span>
               </div>
-              <h1 className="text-[38px] font-black leading-[1.06] tracking-[-0.03em] text-[#111718]">
+              <h1 className="text-[38px] font-black leading-[1.06] tracking-[-0.03em] text-white">
                 Complete tasks. Earn coins.
               </h1>
             </div>

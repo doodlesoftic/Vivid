@@ -459,8 +459,8 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
           </DialogHeader>
           <div className="rounded-[12px] border border-border-subtle bg-linen-subtle/50 p-4">
             <p className="font-bold text-ink">{task.title}</p>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-scarlet px-3 py-1 text-[13px] font-bold text-ink">
-              <Coins className="h-4 w-4 text-ink" aria-hidden="true" />
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-scarlet px-3 py-1 text-[13px] font-bold text-white">
+              <Coins className="h-4 w-4 text-white" aria-hidden="true" />
               Reward: {formatCoins(task.coinReward)} coins
             </p>
           </div>

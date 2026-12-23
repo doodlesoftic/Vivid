@@ -306,7 +306,7 @@ export function SignUpForm({
               type="submit"
               disabled={isSubmitting}
               style={{ backgroundColor: AUTH_COLORS.lime }}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-bold text-[#142326] shadow-sm transition-all duration-150 hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-bold text-white shadow-sm transition-all duration-150 hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Create account

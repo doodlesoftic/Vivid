@@ -24,8 +24,8 @@ export function StatCard({
     <Card
       className={cn(
         "vivid-card-interactive flex flex-col gap-3 p-6",
-        tone === "primary" && "border-aegean bg-aegean text-ink",
-        tone === "accent" && "border-scarlet bg-lime-tint/60 text-ink",
+        tone === "primary" && "border-aegean bg-aegean text-white",
+        tone === "accent" && "border-scarlet bg-lime-tint/70 text-ink",
         className
       )}
     >
@@ -33,7 +33,7 @@ export function StatCard({
         <span
           className={cn(
             "text-[14px] font-semibold",
-            tone === "primary" ? "text-ink/85" : "text-muted-text"
+            tone === "primary" ? "text-white/90" : "text-muted-text"
           )}
         >
           {label}
@@ -43,8 +43,8 @@ export function StatCard({
             aria-hidden="true"
             className={cn(
               "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
-              tone === "primary" && "bg-surface/40 text-ink",
-              tone === "accent" && "bg-scarlet text-ink",
+              tone === "primary" && "bg-white/20 text-white",
+              tone === "accent" && "bg-scarlet text-white",
               tone === "success" && "bg-aegean-tint text-aegean-dark",
               tone === "default" && "bg-aegean-tint text-aegean-dark"
             )}
@@ -53,12 +53,14 @@ export function StatCard({
           </span>
         )}
       </div>
-      <p className="type-stat text-ink">{formatted}</p>
+      <p className={cn("type-stat", tone === "primary" ? "text-white" : "text-ink")}>
+        {formatted}
+      </p>
       {helperText && (
         <p
           className={cn(
             "text-[13px]",
-            tone === "primary" ? "text-ink/75" : "text-muted-text"
+            tone === "primary" ? "text-white/85" : "text-muted-text"
           )}
         >
           {helperText}
