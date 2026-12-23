@@ -38,6 +38,15 @@ export interface TaskFormInitialValues {
   imagePath: string;
 }
 
+function normalizeTaskUrl(raw: string): string {
+  let clean = raw.trim();
+  while (/^https?:\/\/https?:\/\//i.test(clean)) {
+    clean = clean.replace(/^https?:\/\//i, "");
+  }
+  if (clean === "https://" || clean === "http://") return "";
+  return clean;
+}
+
 export function TaskFormClient({
   initialTask,
 }: {
@@ -57,7 +66,7 @@ export function TaskFormClient({
         shortDescription: initialTask.shortDescription,
         instructions: initialTask.instructions,
         category: initialTask.category,
-        taskUrl: initialTask.taskUrl || "https://",
+        taskUrl: normalizeTaskUrl(initialTask.taskUrl || ""),
         coinReward: initialTask.coinReward,
         proofType: initialTask.proofType,
         startsAt: initialTask.startsAt,
@@ -77,7 +86,7 @@ export function TaskFormClient({
       shortDescription: "",
       instructions: "",
       category: "Feedback",
-      taskUrl: "https://",
+      taskUrl: "",
       coinReward: 25,
       proofType: "screenshot" as "screenshot" | "text" | "both",
       startsAt: start.toISOString().slice(0, 10),
@@ -111,26 +120,32 @@ export function TaskFormClient({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
-    const payload = {
-      ...form,
-      imagePath,
-      taskUrl: form.taskUrl === "https://" ? "" : form.taskUrl,
-    };
+    try {
+      const payload = {
+        ...form,
+        imagePath,
+        taskUrl: normalizeTaskUrl(form.taskUrl),
+      };
 
-    const res = initialTask
-      ? await updateTaskAction(initialTask.id, payload)
-      : await createTaskAction(payload);
+      const res = initialTask
+        ? await updateTaskAction(initialTask.id, payload)
+        : await createTaskAction(payload);
 
-    setSaving(false);
-    if (!res.success) {
-      toast.error(res.error || "Could not save task");
-      return;
+      if (!res.success) {
+        toast.error(res.error || "Could not save task");
+        return;
+      }
+
+      toast.success(isEditing ? "Task updated — live for users now" : "Task created");
+      router.push("/admin/tasks");
+      router.refresh();
+    } catch {
+      toast.error("Could not save task. Please try again.");
+    } finally {
+      setSaving(false);
     }
-
-    toast.success(isEditing ? "Task updated" : "Task created");
-    router.push("/admin/tasks");
-    router.refresh();
   };
 
   return (
@@ -336,8 +351,10 @@ export function TaskFormClient({
                   id="task-url"
                   type="url"
                   value={form.taskUrl}
-                  onChange={(e) => setForm({ ...form, taskUrl: e.target.value })}
-                  placeholder="https://..."
+                  onChange={(e) =>
+                    setForm({ ...form, taskUrl: normalizeTaskUrl(e.target.value) })
+                  }
+                  placeholder="https://example.com"
                 />
               </div>
             </div>

@@ -226,7 +226,10 @@ export async function createTaskAction(rawInput: unknown): Promise<AdminActionRe
 
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
+  revalidatePath("/admin/completions");
+  revalidatePath("/home");
   revalidatePath("/tasks");
+  revalidatePath("/my-tasks");
   return { success: true };
 }
 
@@ -372,7 +375,11 @@ export async function updateTaskAction(
 
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
+  revalidatePath(`/admin/tasks/${taskId}/edit`);
+  revalidatePath("/admin/completions");
+  revalidatePath("/home");
   revalidatePath("/tasks");
+  revalidatePath("/my-tasks");
   revalidatePath(`/tasks/${taskId}`);
   return { success: true };
 }
