@@ -10,6 +10,8 @@ export function PortalLogoutShell({
   userName,
   userMeta,
   unreadCount = 0,
+  coinBalance,
+  showUserChrome = false,
   children,
 }: {
   items: NavItem[];
@@ -17,6 +19,8 @@ export function PortalLogoutShell({
   userName: string;
   userMeta: string;
   unreadCount?: number;
+  coinBalance?: number;
+  showUserChrome?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -26,6 +30,8 @@ export function PortalLogoutShell({
       userName={userName}
       userMeta={userMeta}
       unreadCount={unreadCount}
+      coinBalance={coinBalance}
+      showUserChrome={showUserChrome}
       onLogout={() => {
         void logoutAction();
       }}

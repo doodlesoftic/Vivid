@@ -26,3 +26,14 @@ export function formatDateTime(date: string | Date): string {
     minute: "2-digit",
   }).format(typeof date === "string" ? new Date(date) : date);
 }
+
+/**
+ * Converts a UTC ISO timestamp or Date to a YYYY-MM-DD key in the caller's local time zone.
+ */
+export function toLocalDateKey(date: string | Date): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}

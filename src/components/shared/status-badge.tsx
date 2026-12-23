@@ -55,12 +55,12 @@ export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) 
       return (
         <Badge variant="primary">
           <FileClock aria-hidden="true" />
-          Pending
+          In review
         </Badge>
       );
     case "in_progress":
       return (
-        <Badge variant="neutral">
+        <Badge className="border border-blue-200 bg-blue-50 font-semibold text-blue-700">
           <PlayCircle aria-hidden="true" />
           In progress
         </Badge>

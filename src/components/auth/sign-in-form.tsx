@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -123,13 +124,22 @@ export function SignInForm({
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="signin-password"
-            className="block text-[14px] font-medium"
-            style={{ color: AUTH_COLORS.ink }}
-          >
-            Password
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="signin-password"
+              className="block text-[14px] font-medium"
+              style={{ color: AUTH_COLORS.ink }}
+            >
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              style={{ color: AUTH_COLORS.deepTeal }}
+              className="text-[13px] font-medium hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <div className="relative">
             <input
               id="signin-password"

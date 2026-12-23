@@ -20,6 +20,7 @@ export default async function UserNotificationsPage() {
     body: n.body,
     isRead: n.is_read,
     createdAt: n.created_at,
+    href: "/wallet",
   }));
 
   return (

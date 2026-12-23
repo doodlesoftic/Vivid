@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Clock, Coins, Search } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
 import { PageHeader } from "@/components/shared/page-header";
 import { SubmissionStatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -60,6 +59,8 @@ export function TasksBrowser({
     return list;
   }, [tasks, search, category, sortBy]);
 
+  const nowMs = new Date().getTime();
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -78,7 +79,7 @@ export function TasksBrowser({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search tasks..."
-              className="pl-10"
+              className="h-11 rounded-[10px] pl-10"
               aria-label="Search tasks"
             />
           </div>
@@ -86,7 +87,7 @@ export function TasksBrowser({
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter by category"
-            className="h-11 rounded-[10px] border border-border-subtle bg-surface px-3.5 text-[14px] text-ink"
+            className="h-11 rounded-[10px] border border-border-subtle bg-surface px-3.5 text-[14px] text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean"
           >
             <option value="all">All categories</option>
             {categories.map((cat) => (
@@ -99,7 +100,7 @@ export function TasksBrowser({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "newest" | "highest" | "ending")}
             aria-label="Sort tasks"
-            className="h-11 rounded-[10px] border border-border-subtle bg-surface px-3.5 text-[14px] text-ink"
+            className="h-11 rounded-[10px] border border-border-subtle bg-surface px-3.5 text-[14px] text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean"
           >
             <option value="newest">Newest</option>
             <option value="highest">Highest coins</option>
@@ -112,71 +113,115 @@ export function TasksBrowser({
         <EmptyState
           title="No tasks found"
           description="Check back soon for new published tasks or clear your filters."
+          action={
+            search || category !== "all" ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("all");
+                }}
+              >
+                Clear filters
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
-        <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((task) => (
-            <StaggerItem key={task.id} className="flex">
-              <Card className="vivid-card-interactive flex w-full flex-col overflow-hidden p-0">
-                <div className="relative overflow-hidden border-b border-border-subtle bg-linen-subtle/40">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filtered.map((task) => {
+            const isExpired = new Date(task.endsAt).getTime() < nowMs;
+            const isFull = task.slotsLeft <= 0 && !task.myStatus;
+            const isDisabled = !task.myStatus && (isExpired || isFull);
+
+            const ctaLabel =
+              task.myStatus === "in_progress"
+                ? "Continue"
+                : task.myStatus
+                  ? "View status"
+                  : isExpired
+                    ? "Expired"
+                    : isFull
+                      ? "All slots filled"
+                      : "Start";
+
+            return (
+              <Card
+                key={task.id}
+                className="flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-aegean"
+              >
+                <div className="relative h-40 w-full overflow-hidden border-b border-border-subtle bg-background">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={task.imagePath}
                     alt={task.title}
-                    className="h-44 w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                    className="h-full w-full object-contain"
                   />
-                  <div className="absolute top-3 right-3">
-                    <Badge variant="accent" className="shadow-soft">
-                      <Coins aria-hidden="true" />
-                      +{formatCoins(task.coinReward)}
+                  <div className="absolute top-2.5 right-2.5">
+                    <Badge variant="accent">
+                      <Coins aria-hidden="true" />+{formatCoins(task.coinReward)}
                     </Badge>
                   </div>
                 </div>
-                <div className="flex flex-1 flex-col p-5">
+
+                <div className="flex flex-1 flex-col p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant="primary">{task.categoryName}</Badge>
+                    <Badge variant="neutral" className="text-[11px]">
+                      {task.categoryName}
+                    </Badge>
                     <span className="text-[12px] font-medium text-muted-text tabular-nums">
-                      {task.slotsLeft} slots left
+                      {task.slotsLeft} {task.slotsLeft === 1 ? "slot" : "slots"} left
                     </span>
                   </div>
 
-                  <h2 className="mt-3 text-[18px] font-bold leading-snug tracking-[-0.015em] text-ink">
+                  <h2 className="mt-2.5 line-clamp-2 text-[16px] font-semibold leading-snug text-ink">
                     {task.title}
                   </h2>
-                  <p className="mt-1.5 line-clamp-2 flex-1 text-[14px] leading-relaxed text-muted-text">
+                  <p className="mt-1 line-clamp-2 flex-1 text-[13px] leading-relaxed text-muted-text">
                     {task.shortDescription}
                   </p>
 
-                  <div className="mt-4 flex items-center gap-1.5 text-[12px] text-muted-text">
-                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    Ends {formatDate(task.endsAt)}
+                  <div className="mt-3 flex items-center justify-between gap-2 text-[12px] text-muted-text">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {formatDate(task.endsAt)}
+                    </span>
+                    {task.myStatus && <SubmissionStatusBadge status={task.myStatus} />}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle pt-4">
-                    {task.myStatus ? (
-                      <SubmissionStatusBadge status={task.myStatus} />
+                  <div className="mt-4 pt-3 border-t border-border-subtle">
+                    {isDisabled ? (
+                      <Button
+                        type="button"
+                        disabled
+                        variant="secondary"
+                        className="min-h-[44px] w-full"
+                      >
+                        {ctaLabel}
+                      </Button>
                     ) : (
-                      <span className="text-[12px] capitalize text-muted-text">
-                        Proof: {task.proofType}
-                      </span>
+                      <Button
+                        asChild
+                        variant={task.myStatus ? "secondary" : "cta"}
+                        className="min-h-[44px] w-full"
+                      >
+                        <Link href={`/tasks/${task.id}`}>{ctaLabel}</Link>
+                      </Button>
                     )}
-                    <Button asChild size="sm" variant={task.myStatus ? "secondary" : "primary"}>
-                      <Link href={`/tasks/${task.id}`}>
-                        {task.myStatus === "in_progress"
-                          ? "Submit proof"
-                          : task.myStatus === "rejected"
-                            ? "Resubmit"
-                            : task.myStatus
-                              ? "View task"
-                              : "Open task"}
-                      </Link>
-                    </Button>
+                    {isDisabled && (
+                      <p className="mt-1.5 text-center text-[11px] text-muted-text">
+                        {isExpired
+                          ? "This task deadline has passed."
+                          : "This task has already been completed. Please wait for another task."}
+                      </p>
+                    )}
                   </div>
                 </div>
               </Card>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
+            );
+          })}
+        </div>
       )}
     </div>
   );

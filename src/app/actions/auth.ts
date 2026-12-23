@@ -51,7 +51,7 @@ export async function loginUserAction(formData: {
   }
 
   if (profile.status === "approved") {
-    return { success: true, redirectTo: "/tasks" };
+    return { success: true, redirectTo: "/home" };
   }
   return { success: true, redirectTo: "/pending" };
 }
@@ -145,7 +145,47 @@ export async function checkMyStatusAction(): Promise<ActionResult> {
   if (!user) return { success: false, redirectTo: "/" };
   if (user.role === "admin") return { success: true, redirectTo: "/admin", status: user.status };
   if (user.status === "approved") {
-    return { success: true, redirectTo: "/tasks", status: "approved" };
+    return { success: true, redirectTo: "/home", status: "approved" };
   }
   return { success: true, status: user.status };
+}
+
+export async function changePasswordAction(input: {
+  newPassword: string;
+  confirmPassword: string;
+}): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, error: "Please sign in first." };
+
+  if (input.newPassword.length < 8) {
+    return { success: false, error: "Password must be at least 8 characters." };
+  }
+  if (input.newPassword !== input.confirmPassword) {
+    return { success: false, error: "Passwords do not match." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: input.newPassword,
+  });
+
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function requestPasswordResetAction(email: string): Promise<ActionResult> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { success: false, error: "Please enter a valid email address." };
+  }
+
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://vivid-woad-ten.vercel.app";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+    redirectTo: `${siteUrl}/reset-password`,
+  });
+
+  if (error) return { success: false, error: error.message };
+  return { success: true };
 }

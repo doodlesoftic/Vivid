@@ -45,22 +45,24 @@ export default async function UserTasksPage() {
     completedCountMap.set(row.task_id, (completedCountMap.get(row.task_id) || 0) + 1);
   }
 
-  const items: UserTaskCardItem[] = (tasksData ?? []).map((t) => {
-    const categoryName = catMap.get(t.category_id) || "General";
-    const completed = completedCountMap.get(t.id) || 0;
-    return {
-      id: t.id,
-      title: t.title,
-      imagePath: t.image_path || categoryImageFallback(categoryName),
-      shortDescription: t.short_description,
-      categoryName,
-      coinReward: t.coin_reward,
-      endsAt: t.ends_at,
-      slotsLeft: Math.max(0, t.max_completions - completed),
-      proofType: t.proof_type,
-      myStatus: mySubMap.get(t.id) ?? null,
-    };
-  });
+  const items: UserTaskCardItem[] = (tasksData ?? [])
+    .filter((t) => mySubMap.get(t.id) !== "completed")
+    .map((t) => {
+      const categoryName = catMap.get(t.category_id) || "General";
+      const completed = completedCountMap.get(t.id) || 0;
+      return {
+        id: t.id,
+        title: t.title,
+        imagePath: t.image_path || categoryImageFallback(categoryName),
+        shortDescription: t.short_description,
+        categoryName,
+        coinReward: t.coin_reward,
+        endsAt: t.ends_at,
+        slotsLeft: Math.max(0, t.max_completions - completed),
+        proofType: t.proof_type,
+        myStatus: mySubMap.get(t.id) ?? null,
+      };
+    });
 
   const categories = Array.from(new Set(items.map((t) => t.categoryName)));
   const googleReviewUrl = (reviewSetting?.value || "").trim();

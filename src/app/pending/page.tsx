@@ -6,7 +6,7 @@ export default async function PendingPage() {
   const user = await getSessionUser();
   if (!user) redirect("/");
   if (user.role === "admin") redirect("/admin");
-  if (user.status === "approved") redirect("/tasks");
+  if (user.status === "approved") redirect("/home");
 
   return (
     <PendingStatusCard

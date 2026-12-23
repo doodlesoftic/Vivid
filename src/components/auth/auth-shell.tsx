@@ -163,7 +163,7 @@ export function AuthShell({
                           currentUser.role === "admin"
                             ? "/admin"
                             : currentUser.status === "approved"
-                              ? "/tasks"
+                              ? "/home"
                               : "/pending"
                         }
                       >

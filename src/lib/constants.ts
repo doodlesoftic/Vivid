@@ -26,11 +26,11 @@ export interface NavItem {
 }
 
 export const USER_NAV_ITEMS: NavItem[] = [
+  { label: "Home", href: "/home", iconName: "home", mobilePrimary: true },
   { label: "Tasks", href: "/tasks", iconName: "list-todo", mobilePrimary: true },
-  { label: "Completed Tasks", href: "/completed", iconName: "check-circle", mobilePrimary: true },
-  { label: "Rejected Tasks", href: "/rejected", iconName: "x-circle", mobilePrimary: true },
+  { label: "My tasks", href: "/my-tasks", iconName: "clipboard-check", mobilePrimary: true },
   { label: "Wallet", href: "/wallet", iconName: "wallet", mobilePrimary: true },
-  { label: "Notifications", href: "/notifications", iconName: "bell" },
+  { label: "Notifications", href: "/notifications", iconName: "bell", mobilePrimary: true },
 ];
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [
