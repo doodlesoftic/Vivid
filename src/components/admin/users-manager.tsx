@@ -16,7 +16,9 @@ import {
   Phone,
   RefreshCw,
   Search,
+  Trash2,
   UserCheck,
+  UserPlus,
   X,
   XCircle,
 } from "lucide-react";
@@ -27,6 +29,7 @@ import {
   bulkBlockUsersAction,
   updateUserStatusAction,
 } from "@/app/actions/admin";
+import { AddUserDrawer } from "@/components/admin/add-user-drawer";
 import { Pagination } from "@/components/shared/pagination";
 import { AccountStatusBadge, SubmissionStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -78,7 +81,7 @@ interface UsersManagerProps {
   initialError?: string | null;
 }
 
-type StatusTab = "all" | "pending" | "approved" | "blocked";
+type StatusTab = "all" | "approved" | "pending" | "draft" | "blocked";
 type SortField = "joined" | "balance";
 type SortDir = "asc" | "desc";
 
@@ -157,6 +160,11 @@ export function UsersManager({
   const [walletUser, setWalletUser] = useState<PublicProfile | null>(null);
   const [adjustAmount, setAdjustAmount] = useState("");
   const [adjustNote, setAdjustNote] = useState("");
+
+  // Add user drawer & delete user confirmation
+  const [addUserOpen, setAddUserOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<PublicProfile | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const refetchData = useCallback(async () => {
     setIsRefreshing(true);
@@ -240,8 +248,9 @@ export function UsersManager({
   const tabCounts = useMemo(
     () => ({
       all: users.length,
-      pending: users.filter((u) => u.status === "pending").length,
       approved: users.filter((u) => u.status === "approved").length,
+      pending: users.filter((u) => u.status === "pending").length,
+      draft: users.filter((u) => u.status === "draft").length,
       blocked: users.filter((u) => u.status === "blocked").length,
     }),
     [users]
@@ -470,10 +479,51 @@ export function UsersManager({
     [transactions, drawerUserId]
   );
 
+  const handleConfirmDeleteUser = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      const supabase = createClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        toast.error("Admin session expired. Please sign in again.");
+        return;
+      }
+
+      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/admin-delete-user`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ userId: deleteTarget.id }),
+      });
+
+      const body = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !body.success) {
+        toast.error(body.error || "Could not delete user.");
+        return;
+      }
+
+      toast.success(`${deleteTarget.fullName} deleted permanently`);
+      if (drawerUserId === deleteTarget.id) setDrawerUserId(null);
+      setSelectedIds((prev) => prev.filter((id) => id !== deleteTarget.id));
+      setDeleteTarget(null);
+      await refetchData();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete user.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const TABS: Array<{ key: StatusTab; label: string; count: number }> = [
     { key: "all", label: "All", count: tabCounts.all },
-    { key: "pending", label: "Pending", count: tabCounts.pending },
-    { key: "approved", label: "Approved", count: tabCounts.approved },
+    { key: "approved", label: "Active", count: tabCounts.approved },
+    { key: "pending", label: "In progress", count: tabCounts.pending },
+    { key: "draft", label: "Draft", count: tabCounts.draft },
     { key: "blocked", label: "Blocked", count: tabCounts.blocked },
   ];
 
@@ -572,6 +622,19 @@ export function UsersManager({
           </>
         )}
 
+        {u.status === "draft" && (
+          <Button
+            size="sm"
+            variant="primary"
+            className={btnClass}
+            isLoading={busyId === u.id}
+            onClick={() => void handleApprove(u.id, false)}
+          >
+            <CheckCircle2 aria-hidden="true" />
+            Activate
+          </Button>
+        )}
+
         {u.status === "rejected" && (
           <Button
             size="sm"
@@ -581,9 +644,19 @@ export function UsersManager({
             onClick={() => void handleApprove(u.id, false)}
           >
             <CheckCircle2 aria-hidden="true" />
-            Approve
+            Activate
           </Button>
         )}
+
+        <Button
+          size="sm"
+          variant="destructive"
+          className={cn("border-error-text/30 text-error-text hover:bg-error-tint", btnClass)}
+          onClick={() => setDeleteTarget(u)}
+        >
+          <Trash2 aria-hidden="true" />
+          Delete
+        </Button>
       </div>
     );
   };
@@ -600,15 +673,26 @@ export function UsersManager({
             Approve new members, review profiles, adjust wallets, and manage access.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={handleExportCsv}
-          className="h-10 self-start rounded-[10px] sm:self-auto"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Export CSV
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleExportCsv}
+            className="h-10 rounded-[10px]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Export CSV
+          </Button>
+          <Button
+            type="button"
+            variant="cta"
+            onClick={() => setAddUserOpen(true)}
+            className="h-10 rounded-[10px]"
+          >
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            Add user
+          </Button>
+        </div>
       </div>
 
       {/* Single main card: status tabs, search, bulk action bar, table/cards, footer */}
@@ -1253,6 +1337,47 @@ export function UsersManager({
               onClick={() => void handleWalletAdjust()}
             >
               Save adjustment
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* Add User Right-Side Drawer */}
+      <AddUserDrawer
+        open={addUserOpen}
+        onOpenChange={setAddUserOpen}
+        onCreated={refetchData}
+      />
+
+      {/* Permanent Delete User Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && !deleting && setDeleteTarget(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {deleteTarget?.fullName}?</DialogTitle>
+            <DialogDescription>
+              This permanently removes <strong>{deleteTarget?.fullName}</strong> (
+              {deleteTarget?.email}) along with their login, submissions, and wallet history.
+              This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="secondary"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              className="border-error-text/40 bg-error-text text-white hover:bg-error-text/90"
+              isLoading={deleting}
+              onClick={() => void handleConfirmDeleteUser()}
+            >
+              <Trash2 aria-hidden="true" />
+              Yes, delete user
             </Button>
           </DialogFooter>
         </DialogContent>

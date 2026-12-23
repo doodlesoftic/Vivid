@@ -1,5 +1,5 @@
 export type UserRole = "user" | "admin";
-export type AccountStatus = "pending" | "approved" | "rejected" | "blocked";
+export type AccountStatus = "pending" | "approved" | "rejected" | "blocked" | "draft";
 export type TaskStatus = "draft" | "published" | "unpublished" | "archived";
 export type SubmissionStatus = "in_progress" | "under_review" | "completed" | "rejected";
 export type ProofType = "screenshot" | "text" | "both";

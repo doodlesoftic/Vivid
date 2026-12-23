@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Clock,
   FileClock,
+  FileEdit,
   PlayCircle,
   XCircle,
 } from "lucide-react";
@@ -15,14 +16,21 @@ export function AccountStatusBadge({ status }: { status: AccountStatus }) {
       return (
         <Badge variant="success">
           <CheckCircle2 aria-hidden="true" />
-          Approved
+          Active
         </Badge>
       );
     case "pending":
       return (
         <Badge variant="primary">
           <Clock aria-hidden="true" />
-          Pending
+          In progress
+        </Badge>
+      );
+    case "draft":
+      return (
+        <Badge variant="neutral" className="border border-border-subtle">
+          <FileEdit aria-hidden="true" />
+          Draft
         </Badge>
       );
     case "rejected":
