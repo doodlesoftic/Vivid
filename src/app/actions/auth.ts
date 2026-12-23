@@ -28,6 +28,13 @@ export async function loginUserAction(formData: {
   });
 
   if (error || !data.user) {
+    const msg = error?.message?.toLowerCase() || "";
+    if (msg.includes("email not confirmed")) {
+      return {
+        success: false,
+        error: "Your email is not confirmed yet. Please check your inbox or ask the admin to confirm your account.",
+      };
+    }
     return { success: false, error: "Invalid email or password." };
   }
 
