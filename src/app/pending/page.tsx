@@ -10,6 +10,7 @@ export default async function PendingPage() {
 
   return (
     <PendingStatusCard
+      userId={user.id}
       fullName={user.fullName}
       status={user.status}
       reason={user.statusReason}

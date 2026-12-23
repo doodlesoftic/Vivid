@@ -99,13 +99,17 @@ export async function registerUserAction(formData: {
   }
 
   if (!data.session) {
-    return {
-      success: false,
-      error: "Account created. Please confirm your email, then sign in.",
-    };
+    // Email is auto-confirmed by handle_new_user trigger; sign in so user lands on /pending
+    const { data: signInData } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email.toLowerCase(),
+      password: parsed.data.password,
+    });
+    if (!signInData.session) {
+      return { success: true, redirectTo: "/pending", status: "pending" };
+    }
   }
 
-  return { success: true, redirectTo: "/pending" };
+  return { success: true, redirectTo: "/pending", status: "pending" };
 }
 
 export async function loginAdminAction(formData: {

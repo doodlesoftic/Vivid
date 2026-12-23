@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, Clock, LogOut, RefreshCw, XCircle } from "lucide-react";
 import { checkMyStatusAction, logoutAction } from "@/app/actions/auth";
@@ -8,12 +8,15 @@ import { ArchFrame } from "@/components/shared/arch-frame";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import type { AccountStatus } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/client";
 
 export function PendingStatusCard({
+  userId,
   fullName,
   status,
   reason,
 }: {
+  userId: string;
   fullName: string;
   status: AccountStatus;
   reason: string | null;
@@ -21,6 +24,57 @@ export function PendingStatusCard({
   const router = useRouter();
   const [checking, setChecking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+
+  // Instant redirect when admin approves the account (Realtime + lightweight 4s fallback)
+  useEffect(() => {
+    if (status !== "pending") return;
+
+    let active = true;
+    const goToPortal = () => {
+      if (!active) return;
+      router.push("/home");
+      router.refresh();
+    };
+
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`vivid-approval-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${userId}`,
+        },
+        (payload) => {
+          const next = payload.new as { status?: string };
+          if (next.status === "approved") {
+            goToPortal();
+          } else if (next.status === "rejected" || next.status === "blocked") {
+            router.refresh();
+          }
+        }
+      )
+      .subscribe();
+
+    const intervalId = window.setInterval(async () => {
+      const res = await checkMyStatusAction();
+      if (!active) return;
+      if (res.status === "approved" && res.redirectTo) {
+        router.push(res.redirectTo);
+        router.refresh();
+      } else if (res.status && res.status !== "pending") {
+        router.refresh();
+      }
+    }, 4000);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      void supabase.removeChannel(channel);
+    };
+  }, [status, userId, router]);
 
   const handleCheck = async () => {
     setChecking(true);
@@ -32,7 +86,7 @@ export function PendingStatusCard({
       router.refresh();
       return;
     }
-    setNote("Your account is still awaiting admin approval.");
+    setNote("Your request is still under process. Please wait for admin approval.");
   };
 
   return (
@@ -44,8 +98,8 @@ export function PendingStatusCard({
         <div
           className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full ${
             status === "pending"
-              ? "bg-aegean-tint text-aegean-dark"
-              : "bg-lime-tint text-ink"
+              ? "bg-attention-bg text-attention-text"
+              : "bg-error-tint text-error-text"
           }`}
         >
           {status === "pending" && <Clock className="h-7 w-7" aria-hidden="true" />}
@@ -53,23 +107,29 @@ export function PendingStatusCard({
           {status === "blocked" && <Ban className="h-7 w-7" aria-hidden="true" />}
         </div>
 
-        <h1 className="type-page-title">
-          {status === "pending" && "Approval pending"}
+        <h1 className="text-[26px] font-bold leading-tight text-ink">
+          {status === "pending" && "Your request is under process"}
           {status === "rejected" && "Account rejected"}
           {status === "blocked" && "Account blocked"}
         </h1>
 
         <p className="mt-3 text-[15px] text-muted-text">
           {status === "pending" &&
-            `Thanks for registering, ${fullName}. An admin will review and approve your account shortly.`}
+            `Thanks for joining, ${fullName}. Your account is waiting for admin approval. The portal will open automatically as soon as you are approved.`}
           {status === "rejected" &&
             (reason || "Your registration was rejected by an administrator.")}
           {status === "blocked" &&
             (reason || "Your account has been blocked and cannot access Vivid.")}
         </p>
 
+        {status === "pending" && (
+          <p className="mt-3 text-[12px] font-medium text-aegean">
+            Checking automatically for approval...
+          </p>
+        )}
+
         {note && (
-          <p className="mt-3 rounded-[10px] bg-aegean-tint px-3 py-2 text-[13px] font-semibold text-aegean-dark">
+          <p className="mt-3 rounded-[10px] bg-attention-bg px-3 py-2 text-[13px] font-medium text-attention-text">
             {note}
           </p>
         )}

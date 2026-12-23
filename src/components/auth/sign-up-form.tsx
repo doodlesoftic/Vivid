@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -16,6 +17,7 @@ export function SignUpForm({
   onSwitchToSignIn: () => void;
   onSignalsChange: (patch: Partial<AuthFormSignals>) => void;
 }) {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [approvalNotice, setApprovalNotice] = useState(false);
@@ -58,6 +60,10 @@ export function SignUpForm({
     }
     setApprovalNotice(true);
     onSignalsChange({ submissionState: "signup_success" });
+    if (result.redirectTo) {
+      router.push(result.redirectTo);
+      router.refresh();
+    }
   };
 
   return (
@@ -88,10 +94,11 @@ export function SignUpForm({
         >
           <div className="flex items-center gap-2 font-bold text-[#111718]">
             <CheckCircle2 className="h-5 w-5 text-[#17717D]" aria-hidden="true" />
-            <span>Account created!</span>
+            <span>Your request is under process</span>
           </div>
           <p className="text-[14px] text-[#111718]/80">
-            Your account is waiting for admin approval.
+            Your account is waiting for admin approval. As soon as an admin approves it, your
+            portal will open automatically.
           </p>
           <button
             type="button"
