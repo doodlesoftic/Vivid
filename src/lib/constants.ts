@@ -38,6 +38,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: "Users", href: "/admin/users", iconName: "users", mobilePrimary: true },
   { label: "Tasks", href: "/admin/tasks", iconName: "list-todo", mobilePrimary: true },
   { label: "Completions", href: "/admin/completions", iconName: "file-check", mobilePrimary: true },
+  { label: "Withdrawals", href: "/admin/withdrawals", iconName: "wallet" },
   { label: "Notifications", href: "/admin/notifications", iconName: "bell" },
 ];
 

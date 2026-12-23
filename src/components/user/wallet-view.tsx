@@ -2,8 +2,20 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Calendar, Coins, Download, FileClock, TrendingUp } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowUpRight,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Coins,
+  Download,
+  FileClock,
+  TrendingUp,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
+import { requestWithdrawalAction } from "@/app/actions/withdrawals";
 import { CoinCounter } from "@/components/shared/coin-counter";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -11,6 +23,14 @@ import { StatCard } from "@/components/shared/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn, formatCoins, formatDateTime, toLocalDateKey } from "@/lib/utils";
@@ -20,9 +40,19 @@ export interface WalletLedgerRow {
   taskId: string | null;
   taskTitle: string | null;
   amount: number;
-  type: "task_reward" | "admin_credit" | "admin_deduct";
+  type: "task_reward" | "admin_credit" | "admin_deduct" | "withdrawal";
   note: string;
   createdAt: string;
+}
+
+export interface WithdrawalRow {
+  id: string;
+  amount: number;
+  upiId: string;
+  status: "pending" | "paid" | "rejected";
+  adminNote: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
 }
 
 type QuickFilter = "all" | "week" | "month" | "custom";
@@ -44,21 +74,44 @@ function typeLabel(type: WalletLedgerRow["type"]): string {
       return "Admin credit";
     case "admin_deduct":
       return "Admin deduction";
+    case "withdrawal":
+      return "Withdrawal";
   }
 }
 
 export function WalletView({
   balance,
   coinsInReview,
+  userUpiId,
+  withdrawals,
   transactions,
 }: {
   balance: number;
   coinsInReview: number;
+  userUpiId: string | null;
+  withdrawals: WithdrawalRow[];
   transactions: WalletLedgerRow[];
 }) {
+  const router = useRouter();
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+
+  // Withdrawal request modal state
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawUpi, setWithdrawUpi] = useState(userUpiId || "");
+  const [requesting, setRequesting] = useState(false);
+
+  const pendingWithdrawTotal = useMemo(
+    () =>
+      withdrawals
+        .filter((w) => w.status === "pending")
+        .reduce((sum, w) => sum + w.amount, 0),
+    [withdrawals]
+  );
+
+  const withdrawableBalance = Math.max(0, balance - pendingWithdrawTotal);
 
   const earnedThisMonth = useMemo(() => {
     const now = new Date();
@@ -91,6 +144,42 @@ export function WalletView({
     setQuickFilter("all");
     setFromDate("");
     setToDate("");
+  };
+
+  const handleRequestWithdrawal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (requesting) return;
+
+    const amount = Math.floor(Number(withdrawAmount));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error("Enter a valid coin amount greater than zero.");
+      return;
+    }
+    if (amount > withdrawableBalance) {
+      toast.error(`You can withdraw up to ${formatCoins(withdrawableBalance)} coins.`);
+      return;
+    }
+    if (!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(withdrawUpi.trim())) {
+      toast.error("Enter a valid UPI ID (e.g. name@okicici).");
+      return;
+    }
+
+    setRequesting(true);
+    const res = await requestWithdrawalAction({
+      amount,
+      upiId: withdrawUpi.trim(),
+    });
+    setRequesting(false);
+
+    if (!res.success) {
+      toast.error(res.error || "Could not submit withdrawal request.");
+      return;
+    }
+
+    toast.success("Withdrawal request submitted for admin payout.");
+    setWithdrawOpen(false);
+    setWithdrawAmount("");
+    router.refresh();
   };
 
   const handleExportCsv = () => {
@@ -126,21 +215,37 @@ export function WalletView({
     <div className="space-y-6">
       <PageHeader
         title="Wallet"
-        description="Your live coin balance is always calculated from your verified transaction ledger."
+        description="Track your coins and request withdrawals directly to your UPI ID."
         actions={
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleExportCsv}
-            className="min-h-[44px]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Export CSV
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleExportCsv}
+              className="min-h-[44px]"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Export CSV
+            </Button>
+            <Button
+              type="button"
+              variant="cta"
+              disabled={withdrawableBalance <= 0}
+              onClick={() => {
+                setWithdrawUpi(userUpiId || "");
+                setWithdrawAmount(withdrawableBalance > 0 ? String(withdrawableBalance) : "");
+                setWithdrawOpen(true);
+              }}
+              className="min-h-[44px]"
+            >
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              Request withdrawal
+            </Button>
+          </div>
         }
       />
 
-      {/* 3 Stat Cards: Balance, Earned this month, Coins in review (no duplicate Total earned) */}
+      {/* 3 Stat Cards: Balance (Golden), Earned this month, Coins in review */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="flex flex-col justify-between gap-3 border-[#D49B06] bg-gradient-to-br from-[#FDE68A] via-[#FACC15] to-[#EAB308] p-5 text-[#231900] shadow-sm">
           <div className="flex items-center justify-between gap-2">
@@ -152,7 +257,9 @@ export function WalletView({
           </div>
           <CoinCounter value={balance} className="text-[#1F1600]" />
           <p className="text-[12px] font-medium text-[#3B2B00]/90">
-            Credited after admin proof approval.
+            {pendingWithdrawTotal > 0
+              ? `${formatCoins(withdrawableBalance)} withdrawable · ${formatCoins(pendingWithdrawTotal)} pending payout`
+              : "Credited after admin proof approval."}
           </p>
         </Card>
 
@@ -173,6 +280,61 @@ export function WalletView({
           icon={<FileClock className="h-4 w-4" />}
         />
       </div>
+
+      {/* Withdrawal Requests History */}
+      {withdrawals.length > 0 && (
+        <Card className="overflow-hidden p-0">
+          <div className="border-b border-border-subtle px-5 py-3.5">
+            <h2 className="text-[16px] font-bold text-ink">Withdrawal requests</h2>
+            <p className="text-[13px] text-muted-text">
+              Track payouts requested to your UPI ID.
+            </p>
+          </div>
+          <div className="divide-y divide-border-subtle">
+            {withdrawals.map((w) => (
+              <div
+                key={w.id}
+                className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[15px] font-bold text-ink tabular-nums">
+                      {formatCoins(w.amount)} coins
+                    </span>
+                    {w.status === "paid" && (
+                      <Badge variant="success">
+                        <CheckCircle2 aria-hidden="true" />
+                        Paid
+                      </Badge>
+                    )}
+                    {w.status === "pending" && (
+                      <Badge variant="primary">
+                        <Clock aria-hidden="true" />
+                        Pending
+                      </Badge>
+                    )}
+                    {w.status === "rejected" && (
+                      <Badge variant="error">
+                        <XCircle aria-hidden="true" />
+                        Rejected
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-[13px] text-muted-text">
+                    UPI: <strong className="text-ink">{w.upiId}</strong> ·{" "}
+                    {formatDateTime(w.createdAt)}
+                  </p>
+                  {w.adminNote && (
+                    <p className="text-[12px] text-muted-text">
+                      Note: <span className="text-ink">{w.adminNote}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* Filters Card */}
       <Card className="p-4 space-y-4">
@@ -357,6 +519,61 @@ export function WalletView({
           </div>
         </Card>
       )}
+
+      {/* Request Withdrawal Dialog */}
+      <Dialog open={withdrawOpen} onOpenChange={setWithdrawOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Request withdrawal</DialogTitle>
+            <DialogDescription>
+              Withdrawable balance:{" "}
+              <strong className="text-ink tabular-nums">
+                {formatCoins(withdrawableBalance)} coins
+              </strong>
+              . Admin will send the payout to your UPI ID.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleRequestWithdrawal} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="wd-amount">Coins to withdraw</Label>
+              <Input
+                id="wd-amount"
+                type="number"
+                min={1}
+                max={withdrawableBalance}
+                step={1}
+                required
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+                placeholder="Enter amount"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="wd-upi">UPI ID</Label>
+              <Input
+                id="wd-upi"
+                required
+                value={withdrawUpi}
+                onChange={(e) => setWithdrawUpi(e.target.value)}
+                placeholder="e.g. name@okicici or 9876543210@ybl"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={requesting}
+                onClick={() => setWithdrawOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="cta" isLoading={requesting}>
+                Submit request
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

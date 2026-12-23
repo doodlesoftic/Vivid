@@ -1,4 +1,8 @@
-import { WalletView, type WalletLedgerRow } from "@/components/user/wallet-view";
+import {
+  WalletView,
+  type WalletLedgerRow,
+  type WithdrawalRow,
+} from "@/components/user/wallet-view";
 import { requireApprovedUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -6,7 +10,7 @@ export default async function UserWalletPage() {
   const user = await requireApprovedUser();
   const supabase = await createClient();
 
-  const [{ data: rows }, { data: subs }] = await Promise.all([
+  const [{ data: rows }, { data: subs }, { data: withdrawalsData }] = await Promise.all([
     supabase
       .from("wallet_transactions")
       .select("id, submission_id, amount, type, note, created_at")
@@ -16,6 +20,11 @@ export default async function UserWalletPage() {
       .from("task_submissions")
       .select("id, task_id, status")
       .eq("user_id", user.id),
+    supabase
+      .from("withdrawal_requests")
+      .select("id, amount, upi_id, status, admin_note, created_at, reviewed_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
   ]);
 
   const taskIds = Array.from(new Set((subs ?? []).map((s) => s.task_id)));
@@ -44,12 +53,24 @@ export default async function UserWalletPage() {
     };
   });
 
+  const withdrawals: WithdrawalRow[] = (withdrawalsData ?? []).map((w) => ({
+    id: w.id,
+    amount: Number(w.amount || 0),
+    upiId: w.upi_id,
+    status: w.status as WithdrawalRow["status"],
+    adminNote: w.admin_note,
+    createdAt: w.created_at,
+    reviewedAt: w.reviewed_at,
+  }));
+
   const balance = transactions.reduce((sum, t) => sum + t.amount, 0);
 
   return (
     <WalletView
       balance={balance}
       coinsInReview={coinsInReview}
+      userUpiId={user.upiId}
+      withdrawals={withdrawals}
       transactions={transactions}
     />
   );
