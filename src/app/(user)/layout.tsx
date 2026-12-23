@@ -16,7 +16,8 @@ export default async function UserPortalLayout({
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
-    .eq("is_read", false);
+    .eq("is_read", false)
+    .or("title.ilike.%coin%,title.ilike.%reward%,title.ilike.%proof approved%");
 
   return (
     <PortalLogoutShell
@@ -28,6 +29,7 @@ export default async function UserPortalLayout({
     >
       <RealtimeRefresher
         userId={user.id}
+        awardsOnly={true}
         tables={["tasks", "task_submissions", "wallet_transactions", "notifications"]}
       />
       {children}

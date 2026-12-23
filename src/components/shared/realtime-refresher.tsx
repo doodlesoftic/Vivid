@@ -8,9 +8,11 @@ import { createClient } from "@/lib/supabase/client";
 export function RealtimeRefresher({
   tables,
   userId,
+  awardsOnly = false,
 }: {
   tables: Array<"profiles" | "tasks" | "task_submissions" | "wallet_transactions" | "notifications">;
   userId?: string;
+  awardsOnly?: boolean;
 }) {
   const router = useRouter();
 
@@ -37,9 +39,16 @@ export function RealtimeRefresher({
           ) {
             const row = payload.new as { user_id?: string; title?: string; body?: string };
             if (row.user_id === userId && row.title) {
-              toast.info(row.title, {
-                description: row.body || undefined,
-              });
+              const lower = row.title.toLowerCase();
+              const isAward =
+                lower.includes("coin") ||
+                lower.includes("reward") ||
+                lower.includes("proof approved");
+              if (!awardsOnly || isAward) {
+                toast.info(row.title, {
+                  description: row.body || undefined,
+                });
+              }
             }
           }
           router.refresh();
@@ -52,7 +61,7 @@ export function RealtimeRefresher({
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [router, tables, userId]);
+  }, [router, tables, userId, awardsOnly]);
 
   return null;
 }

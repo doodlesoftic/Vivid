@@ -178,7 +178,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
       toast.error(res.error || "Could not delete task");
       return;
     }
-    toast.success("Task permanently deleted. Users have been notified.");
+    toast.success("Task permanently deleted.");
     router.refresh();
   };
 
@@ -569,9 +569,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
             <DialogTitle>Delete this task permanently?</DialogTitle>
             <DialogDescription>
               Are you sure you want to permanently delete &ldquo;{deleteTarget?.title}&rdquo;? It
-              will be removed from the database and users will receive a live alert saying{" "}
-              <strong>&ldquo;Task deleted by admin&rdquo;</strong>. Earned wallet coins are kept
-              safe.
+              will be removed from the database. Earned wallet coins are kept safe.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
