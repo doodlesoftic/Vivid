@@ -44,8 +44,8 @@ export function PendingStatusCard({
         <div
           className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full ${
             status === "pending"
-              ? "bg-aegean-tint text-aegean"
-              : "bg-error-tint text-scarlet"
+              ? "bg-aegean-tint text-aegean-dark"
+              : "bg-lime-tint text-ink"
           }`}
         >
           {status === "pending" && <Clock className="h-7 w-7" aria-hidden="true" />}
@@ -69,7 +69,7 @@ export function PendingStatusCard({
         </p>
 
         {note && (
-          <p className="mt-3 rounded-[10px] bg-aegean-tint px-3 py-2 text-[13px] font-medium text-aegean">
+          <p className="mt-3 rounded-[10px] bg-aegean-tint px-3 py-2 text-[13px] font-semibold text-aegean-dark">
             {note}
           </p>
         )}

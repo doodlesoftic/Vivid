@@ -154,7 +154,7 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
                         onClick={() =>
                           setPreviewUrl(`/api/proofs/${encodeURIComponent(item.proofPath!)}`)
                         }
-                        className="inline-flex items-center gap-2 rounded-[10px] border border-aegean bg-aegean-tint px-3.5 py-2 text-[14px] font-medium text-aegean hover:bg-aegean/15"
+                        className="inline-flex items-center gap-2 rounded-[10px] border border-aegean bg-aegean-tint px-3.5 py-2 text-[14px] font-semibold text-aegean-dark hover:bg-aegean/20"
                       >
                         <ImageIcon className="h-4 w-4" aria-hidden="true" />
                         View uploaded screenshot
@@ -163,7 +163,7 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
                   )}
 
                   {item.rejectReason && (
-                    <p className="rounded-[10px] border border-scarlet/25 bg-error-tint px-3.5 py-2 text-[14px] text-scarlet">
+                    <p className="rounded-[10px] border border-ink/20 bg-lime-tint px-3.5 py-2 text-[14px] text-ink">
                       <strong>Rejection reason:</strong> {item.rejectReason}
                     </p>
                   )}

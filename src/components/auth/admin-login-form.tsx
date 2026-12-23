@@ -41,7 +41,7 @@ export function AdminLoginForm() {
       {serverError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-[10px] border border-scarlet/30 bg-error-tint px-3.5 py-2.5 text-[14px] text-scarlet"
+          className="flex items-start gap-2.5 rounded-[10px] border border-ink/25 bg-lime-tint px-3.5 py-2.5 text-[14px] font-medium text-ink"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{serverError}</span>
@@ -59,7 +59,7 @@ export function AdminLoginForm() {
           {...register("email")}
         />
         {errors.email && (
-          <p role="alert" className="text-[13px] text-scarlet">
+          <p role="alert" className="text-[13px] font-medium text-[#D9482B]">
             {errors.email.message}
           </p>
         )}
@@ -87,7 +87,7 @@ export function AdminLoginForm() {
           </button>
         </div>
         {errors.password && (
-          <p role="alert" className="text-[13px] text-scarlet">
+          <p role="alert" className="text-[13px] font-medium text-[#D9482B]">
             {errors.password.message}
           </p>
         )}

@@ -129,7 +129,7 @@ export function WalletView({
                     </td>
                     <td
                       className={`px-5 py-3.5 text-right font-bold tabular-nums ${
-                        txn.amount >= 0 ? "text-success" : "text-scarlet"
+                        txn.amount >= 0 ? "text-aegean-dark" : "text-ink"
                       }`}
                     >
                       {txn.amount >= 0 ? "+" : ""}

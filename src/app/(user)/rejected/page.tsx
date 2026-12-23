@@ -64,7 +64,7 @@ export default async function RejectedTasksPage() {
               <h2 className="text-[18px] font-bold text-ink">
                 {item.task?.title || "Task"}
               </h2>
-              <p className="rounded-[10px] border border-scarlet/25 bg-error-tint px-3.5 py-2.5 text-[14px] text-scarlet">
+              <p className="rounded-[10px] border border-ink/20 bg-lime-tint px-3.5 py-2.5 text-[14px] text-ink">
                 <strong>Reason:</strong> {item.reject_reason || "Proof did not meet requirements."}
               </p>
               <div className="pt-1">

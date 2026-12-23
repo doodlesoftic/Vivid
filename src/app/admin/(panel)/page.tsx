@@ -108,7 +108,7 @@ export default async function AdminDashboardPage() {
                   {pendingUsers.length} pending user(s)
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-aegean" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-aegean-dark" aria-hidden="true" />
             </Link>
 
             <Link
@@ -121,7 +121,7 @@ export default async function AdminDashboardPage() {
                   {pendingProofs.length} proof(s) awaiting review
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-aegean" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-aegean-dark" aria-hidden="true" />
             </Link>
 
             <Link
@@ -134,7 +134,7 @@ export default async function AdminDashboardPage() {
                   {publishedTasks.length} published task(s)
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-aegean" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-aegean-dark" aria-hidden="true" />
             </Link>
 
             <Link
@@ -147,7 +147,7 @@ export default async function AdminDashboardPage() {
                   New signups, starts &amp; cancellations
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-aegean" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-aegean-dark" aria-hidden="true" />
             </Link>
           </CardContent>
         </Card>

@@ -26,7 +26,7 @@ export function EmptyState({
     >
       <ArchFrame
         variant="linen"
-        className="mb-5 flex h-24 w-20 items-center justify-center p-0 pt-3 text-aegean"
+        className="mb-5 flex h-24 w-20 items-center justify-center p-0 pt-3 text-aegean-dark"
       >
         {icon ?? <Inbox className="h-8 w-8" aria-hidden="true" />}
       </ArchFrame>

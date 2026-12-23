@@ -256,7 +256,7 @@ export function PortalShell({
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] py-1.5 text-[11px] font-medium transition-colors",
-                active ? "text-aegean" : "text-muted-text hover:text-ink"
+                active ? "text-aegean-dark font-bold" : "text-muted-text hover:text-ink"
               )}
             >
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />

@@ -361,7 +361,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
                 <Label htmlFor="task-image">Task image (optional)</Label>
                 <label
                   htmlFor="task-image"
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-aegean/40 bg-aegean-tint/60 px-4 py-3 text-[14px] font-medium text-aegean hover:border-aegean hover:bg-aegean-tint"
+                  className="flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-aegean bg-aegean-tint/70 px-4 py-3 text-[14px] font-semibold text-aegean-dark hover:bg-aegean-tint"
                 >
                   <ImagePlus className="h-4 w-4" aria-hidden="true" />
                   {uploadingImage

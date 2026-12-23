@@ -172,7 +172,7 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
     <div className="space-y-6">
       <Link
         href="/tasks"
-        className="inline-flex items-center gap-1.5 text-[14px] font-medium text-aegean hover:underline"
+        className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-aegean-dark hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to tasks
@@ -248,11 +248,11 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                   You will be asked to confirm twice before this task is added to your list.
                 </p>
                 {task.isExpired ? (
-                  <p className="rounded-[10px] bg-error-tint px-3.5 py-2.5 text-[14px] font-medium text-scarlet">
+                  <p className="rounded-[10px] border border-ink/20 bg-lime-tint px-3.5 py-2.5 text-[14px] font-semibold text-ink">
                     This task has expired.
                   </p>
                 ) : task.slotsLeft <= 0 ? (
-                  <p className="rounded-[10px] bg-error-tint px-3.5 py-2.5 text-[14px] font-medium text-scarlet">
+                  <p className="rounded-[10px] border border-ink/20 bg-lime-tint px-3.5 py-2.5 text-[14px] font-semibold text-ink">
                     All slots for this task are full.
                   </p>
                 ) : (
@@ -282,7 +282,7 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
 
             {submission?.status === "under_review" && (
               <div className="space-y-3 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-aegean-tint text-aegean">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-aegean-tint text-aegean-dark">
                   <Clock className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h2 className="type-section-title">Under review</h2>
@@ -318,7 +318,7 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                 {submission.status === "rejected" && submission.rejectReason && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-[10px] border border-scarlet/30 bg-error-tint p-3 text-[14px] text-scarlet"
+                    className="flex items-start gap-2 rounded-[10px] border border-ink/25 bg-lime-tint p-3 text-[14px] text-ink"
                   >
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <div>
@@ -337,8 +337,8 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                       htmlFor="proof-file"
                       className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-aegean/40 bg-aegean-tint/60 px-4 py-5 text-center transition-colors hover:border-aegean hover:bg-aegean-tint"
                     >
-                      <ImagePlus className="h-7 w-7 text-aegean" aria-hidden="true" />
-                      <span className="text-[14px] font-medium text-aegean">
+                      <ImagePlus className="h-7 w-7 text-aegean-dark" aria-hidden="true" />
+                      <span className="text-[14px] font-semibold text-aegean-dark">
                         {file ? "Change screenshot image" : "Click to add screenshot image"}
                       </span>
                       <span className="text-[12px] text-muted-text">
@@ -459,8 +459,8 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
           </DialogHeader>
           <div className="rounded-[12px] border border-border-subtle bg-linen-subtle/50 p-4">
             <p className="font-bold text-ink">{task.title}</p>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-bold text-scarlet">
-              <Coins className="h-4 w-4" aria-hidden="true" />
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-scarlet px-3 py-1 text-[13px] font-bold text-ink">
+              <Coins className="h-4 w-4 text-ink" aria-hidden="true" />
               Reward: {formatCoins(task.coinReward)} coins
             </p>
           </div>
