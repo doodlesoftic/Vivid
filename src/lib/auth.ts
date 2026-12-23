@@ -8,6 +8,7 @@ export interface PublicProfile {
   fullName: string;
   phone: string;
   email: string;
+  upiId: string | null;
   role: UserRole;
   status: AccountStatus;
   statusReason: string | null;
@@ -33,7 +34,7 @@ export const getSessionUser = cache(async (): Promise<PublicProfile | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, phone, email, role, status, status_reason, created_at")
+    .select("id, full_name, phone, email, upi_id, role, status, status_reason, created_at")
     .eq("id", user.id)
     .single();
 
@@ -44,6 +45,7 @@ export const getSessionUser = cache(async (): Promise<PublicProfile | null> => {
     fullName: profile.full_name,
     phone: profile.phone,
     email: profile.email,
+    upiId: profile.upi_id ?? null,
     role: profile.role as UserRole,
     status: profile.status as AccountStatus,
     statusReason: profile.status_reason,

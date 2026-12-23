@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, KeyRound, Mail, Phone, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Eye, EyeOff, KeyRound, Mail, Phone, User, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { changePasswordAction } from "@/app/actions/auth";
+import { changePasswordAction, updateUpiIdAction } from "@/app/actions/auth";
 import { PageHeader } from "@/components/shared/page-header";
 import { AccountStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,26 @@ import type { PublicProfile } from "@/lib/auth";
 import { formatDate } from "@/lib/utils";
 
 export function ProfileClient({ user }: { user: PublicProfile }) {
+  const router = useRouter();
+  const [upiId, setUpiId] = useState(user.upiId || "");
+  const [savingUpi, setSavingUpi] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const handleSaveUpi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingUpi(true);
+    const res = await updateUpiIdAction(upiId);
+    setSavingUpi(false);
+    if (!res.success) {
+      toast.error(res.error || "Could not save UPI ID.");
+      return;
+    }
+    toast.success("UPI ID saved");
+    router.refresh();
+  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,10 +99,45 @@ export function ProfileClient({ user }: { user: PublicProfile }) {
               <span className="text-muted-text">Status</span>
               <AccountStatusBadge status={user.status} />
             </div>
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <span className="inline-flex items-center gap-2 text-muted-text">
+                <Wallet className="h-4 w-4" aria-hidden="true" />
+                UPI ID
+              </span>
+              <span className="font-semibold text-ink">{user.upiId || "Not added yet"}</span>
+            </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-text">Member since</span>
               <span className="font-medium text-ink">{formatDate(user.createdAt)}</span>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="inline-flex items-center gap-2 text-[18px]">
+              <Wallet className="h-4 w-4 text-aegean" aria-hidden="true" />
+              UPI ID for payouts
+            </CardTitle>
+            <CardDescription>
+              Add your UPI ID so the admin can pay you after your task is completed.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSaveUpi} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-upi">UPI ID</Label>
+                <Input
+                  id="profile-upi"
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  placeholder="e.g. name@okicici or 9876543210@ybl"
+                />
+              </div>
+              <Button type="submit" variant="primary" isLoading={savingUpi} className="min-h-[44px] w-full sm:w-auto">
+                Save UPI ID
+              </Button>
+            </form>
           </CardContent>
         </Card>
 

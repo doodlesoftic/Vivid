@@ -200,3 +200,21 @@ export async function requestPasswordResetAction(email: string): Promise<ActionR
   if (error) return { success: false, error: error.message };
   return { success: true };
 }
+
+export async function updateUpiIdAction(upiId: string): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, error: "Please sign in first." };
+
+  const clean = upiId.trim();
+  if (clean && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(clean)) {
+    return { success: false, error: "Enter a valid UPI ID (e.g. name@okicici or 9876543210@ybl)." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_my_upi_id", {
+    p_upi_id: clean,
+  });
+
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}

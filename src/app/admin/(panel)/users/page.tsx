@@ -14,7 +14,7 @@ export default async function AdminUsersPage() {
   const [profilesRes, txnsRes, subsRes, tasksRes] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, phone, email, role, status, status_reason, created_at")
+      .select("id, full_name, phone, email, upi_id, role, status, status_reason, created_at")
       .eq("role", "user")
       .order("created_at", { ascending: false }),
     supabase
@@ -71,6 +71,7 @@ export default async function AdminUsersPage() {
     fullName: p.full_name,
     phone: p.phone,
     email: p.email,
+    upiId: p.upi_id ?? null,
     role: p.role as UserRole,
     status: p.status as AccountStatus,
     statusReason: p.status_reason,

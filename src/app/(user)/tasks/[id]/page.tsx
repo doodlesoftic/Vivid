@@ -47,6 +47,7 @@ export default async function UserTaskDetailPage({
 
   return (
     <TaskDetailClient
+      userUpiId={user.upiId}
       task={{
         id: task.id,
         title: task.title,

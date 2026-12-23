@@ -14,7 +14,7 @@ export default async function AdminCompletionsPage() {
       .select("*")
       .order("submitted_at", { ascending: true, nullsFirst: false }),
     supabase.from("tasks").select("id, title, coin_reward"),
-    supabase.from("profiles").select("id, full_name, email"),
+    supabase.from("profiles").select("id, full_name, email, upi_id"),
   ]);
 
   const taskMap = new Map((tasks ?? []).map((t) => [t.id, t]));
@@ -29,6 +29,7 @@ export default async function AdminCompletionsPage() {
       coinReward: task?.coin_reward || 0,
       userName: user?.full_name || "User",
       userEmail: user?.email || "",
+      userUpiId: user?.upi_id || null,
       status: s.status as SubmissionStatus,
       proofPath: s.proof_path,
       proofText: s.proof_text,

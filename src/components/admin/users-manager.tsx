@@ -173,7 +173,7 @@ export function UsersManager({
       const [profilesRes, txnsRes, subsRes, tasksRes] = await Promise.all([
         supabase
           .from("profiles")
-          .select("id, full_name, phone, email, role, status, status_reason, created_at")
+          .select("id, full_name, phone, email, upi_id, role, status, status_reason, created_at")
           .eq("role", "user")
           .order("created_at", { ascending: false }),
         supabase
@@ -226,6 +226,7 @@ export function UsersManager({
         fullName: p.full_name,
         phone: p.phone,
         email: p.email,
+        upiId: p.upi_id ?? null,
         role: p.role as UserRole,
         status: p.status as AccountStatus,
         statusReason: p.status_reason,
@@ -319,11 +320,12 @@ export function UsersManager({
       toast.error("No users to export.");
       return;
     }
-    const headers = ["Name", "Email", "Phone", "Status", "Joined", "Coin balance"];
+    const headers = ["Name", "Email", "Phone", "UPI ID", "Status", "Joined", "Coin balance"];
     const rows = filtered.map((u) => [
       u.fullName,
       u.email,
       u.phone,
+      u.upiId || "",
       u.status,
       formatDate(u.createdAt),
       u.balance,
@@ -1097,6 +1099,12 @@ export function UsersManager({
                         <span className="tabular-nums">{drawerUser.phone || "—"}</span>
                       </div>
                       <div className="flex items-center justify-between border-t border-border-subtle pt-2.5">
+                        <span className="text-muted-text">UPI ID</span>
+                        <span className="font-semibold text-ink">
+                          {drawerUser.upiId || "Not added"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
                         <span className="text-muted-text">Joined</span>
                         <span className="font-medium text-ink">
                           {formatDate(drawerUser.createdAt)}

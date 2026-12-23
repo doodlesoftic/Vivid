@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Coins, Image as ImageIcon, XCircle } from "lucide-react";
+import { CheckCircle2, Coins, Copy, Image as ImageIcon, Wallet, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { approveSubmissionAction, rejectSubmissionAction } from "@/app/actions/admin";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -30,6 +30,7 @@ export interface ReviewQueueItem {
   coinReward: number;
   userName: string;
   userEmail: string;
+  userUpiId: string | null;
   status: SubmissionStatus;
   proofPath: string | null;
   proofText: string | null;
@@ -133,23 +134,49 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
 
                   <div className="space-y-2.5">
                     <h2 className="text-[18px] font-bold text-ink">{item.taskTitle}</h2>
-                    <div className="inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-[10px] border border-aegean/25 bg-aegean-tint/60 px-3 py-2">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-aegean text-[12px] font-bold text-white"
-                      >
-                        {(item.userName || item.userEmail || "U")
-                          .trim()
-                          .split(/\s+/)
-                          .slice(0, 2)
-                          .map((p) => p[0])
-                          .join("")
-                          .toUpperCase()}
-                      </span>
-                      <span className="text-[15px] font-bold text-ink">{item.userName}</span>
-                      <span className="truncate text-[13px] text-muted-text">
-                        {item.userEmail}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-[10px] border border-aegean/25 bg-aegean-tint/60 px-3 py-2">
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-aegean text-[12px] font-bold text-white"
+                        >
+                          {(item.userName || item.userEmail || "U")
+                            .trim()
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map((p) => p[0])
+                            .join("")
+                            .toUpperCase()}
+                        </span>
+                        <span className="text-[15px] font-bold text-ink">{item.userName}</span>
+                        <span className="truncate text-[13px] text-muted-text">
+                          {item.userEmail}
+                        </span>
+                      </div>
+
+                      {item.userUpiId ? (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(item.userUpiId!);
+                              toast.success(`Copied UPI ID: ${item.userUpiId}`);
+                            } catch {
+                              toast.error("Could not copy UPI ID");
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-[10px] border border-success/30 bg-success-tint px-3 py-2 text-[13px] font-semibold text-success hover:bg-success/15"
+                        >
+                          <Wallet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>UPI: {item.userUpiId}</span>
+                          <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-attention-text/25 bg-attention-bg px-3 py-2 text-[12px] font-medium text-attention-text">
+                          <Wallet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          No UPI ID added
+                        </span>
+                      )}
                     </div>
                   </div>
 

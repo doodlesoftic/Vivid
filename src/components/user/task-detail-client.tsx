@@ -159,7 +159,11 @@ function ProgressTracker({ status }: { status: SubmissionStatus | null }) {
   );
 }
 
-export function TaskDetailClient({ task, submission }: TaskDetailProps) {
+export function TaskDetailClient({
+  task,
+  submission,
+  userUpiId,
+}: TaskDetailProps & { userUpiId: string | null }) {
   const router = useRouter();
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const [starting, setStarting] = useState(false);
@@ -544,6 +548,21 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                     placeholder="Write your completed task details or handle here..."
                     rows={4}
                   />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 rounded-[10px] border border-border-subtle bg-background px-3.5 py-2.5 text-[13px]">
+                  <span className="truncate text-muted-text">
+                    Payout UPI:{" "}
+                    <strong className={userUpiId ? "text-ink" : "text-attention-text"}>
+                      {userUpiId || "Not added yet"}
+                    </strong>
+                  </span>
+                  <Link
+                    href="/profile"
+                    className="shrink-0 font-semibold text-aegean hover:underline"
+                  >
+                    {userUpiId ? "Edit" : "Add UPI"}
+                  </Link>
                 </div>
 
                 {submitting && uploadProgress > 0 && (
