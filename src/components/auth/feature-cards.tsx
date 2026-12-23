@@ -26,7 +26,7 @@ export const SIGN_UP_CARDS: FeatureCardData[] = [
 ];
 
 function CardIcon({ name, active }: { name: FeatureCardData["icon"]; active: boolean }) {
-  const cls = cn("h-5 w-5", active ? "text-[#142326]" : "text-[#1F6A6E]");
+  const cls = cn("h-5 w-5 transition-colors", active ? "text-white" : "text-[#1F6A6E]");
   switch (name) {
     case "task":
       return <CheckCircle2 className={cls} aria-hidden="true" />;
@@ -122,10 +122,20 @@ export function FeatureCards({
               className="relative z-10 block h-full w-full cursor-pointer p-3.5"
             >
               <CardIcon name={card.icon} active={isActive} />
-              <p className="mt-2.5 text-[14px] font-bold leading-tight text-[#142326]">
+              <p
+                className={cn(
+                  "mt-2.5 text-[14px] font-bold leading-tight transition-colors",
+                  isActive ? "text-white" : "text-[#142326]"
+                )}
+              >
                 {card.title}
               </p>
-              <p className="mt-1 text-[12px] leading-snug text-[#142326]/75">
+              <p
+                className={cn(
+                  "mt-1 text-[12px] leading-snug transition-colors",
+                  isActive ? "text-white/90" : "text-[#142326]/75"
+                )}
+              >
                 {card.description}
               </p>
             </Link>
