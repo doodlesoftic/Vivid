@@ -458,3 +458,31 @@ export async function rejectSubmissionAction(input: {
   revalidatePath("/rejected");
   return { success: true };
 }
+
+export async function updateGoogleReviewUrlAction(
+  url: string
+): Promise<AdminActionResult> {
+  const admin = await ensureAdmin();
+  if (!admin) return { success: false, error: "Admin access required." };
+
+  const clean = url.trim();
+  if (clean && !/^https?:\/\//i.test(clean)) {
+    return { success: false, error: "Please enter a valid URL starting with https://" };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("app_settings")
+    .upsert({
+      key: "google_review_url",
+      value: clean,
+      updated_at: new Date().toISOString(),
+      updated_by: admin.id,
+    });
+
+  if (error) return { success: false, error: error.message };
+
+  revalidatePath("/admin");
+  revalidatePath("/tasks");
+  return { success: true };
+}

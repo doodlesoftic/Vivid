@@ -48,14 +48,14 @@ export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) 
       return (
         <Badge variant="success">
           <CheckCircle2 aria-hidden="true" />
-          Completed
+          Approved
         </Badge>
       );
     case "under_review":
       return (
         <Badge variant="primary">
           <FileClock aria-hidden="true" />
-          Under review
+          Pending
         </Badge>
       );
     case "in_progress":

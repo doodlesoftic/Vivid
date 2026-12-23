@@ -8,30 +8,40 @@ export default async function UserTasksPage() {
   const user = await requireApprovedUser();
   const supabase = await createClient();
 
-  const [{ data: tasksData }, { data: categoriesData }, { data: mySubsData }, { data: allCompletedData }] =
-    await Promise.all([
-      supabase
-        .from("tasks")
-        .select("*")
-        .eq("status", "published")
-        .order("created_at", { ascending: false }),
-      supabase.from("categories").select("id, name"),
-      supabase
-        .from("task_submissions")
-        .select("task_id, status")
-        .eq("user_id", user.id),
-      supabase
-        .from("task_submissions")
-        .select("task_id")
-        .eq("status", "completed"),
-    ]);
+  const [
+    { data: tasksData },
+    { data: categoriesData },
+    { data: mySubsData },
+    { data: takenSubsData },
+    { data: reviewSetting },
+  ] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false }),
+    supabase.from("categories").select("id, name"),
+    supabase
+      .from("task_submissions")
+      .select("task_id, status")
+      .eq("user_id", user.id),
+    supabase
+      .from("task_submissions")
+      .select("task_id")
+      .in("status", ["under_review", "completed"]),
+    supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", "google_review_url")
+      .maybeSingle(),
+  ]);
 
   const catMap = new Map((categoriesData ?? []).map((c) => [c.id, c.name]));
   const mySubMap = new Map(
     (mySubsData ?? []).map((s) => [s.task_id, s.status as SubmissionStatus])
   );
   const completedCountMap = new Map<string, number>();
-  for (const row of allCompletedData ?? []) {
+  for (const row of takenSubsData ?? []) {
     completedCountMap.set(row.task_id, (completedCountMap.get(row.task_id) || 0) + 1);
   }
 
@@ -53,6 +63,29 @@ export default async function UserTasksPage() {
   });
 
   const categories = Array.from(new Set(items.map((t) => t.categoryName)));
+  const googleReviewUrl = (reviewSetting?.value || "").trim();
 
-  return <TasksBrowser tasks={items} categories={categories} />;
+  return (
+    <div className="space-y-6">
+      <TasksBrowser tasks={items} categories={categories} />
+      {googleReviewUrl && (
+        <div className="flex flex-col gap-3 rounded-[16px] border border-border-subtle bg-aegean-tint/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[15px] font-bold text-ink">Share your experience on Google</p>
+            <p className="text-[13px] text-muted-text">
+              Optional feedback for members who have used our service. No reward or proof required.
+            </p>
+          </div>
+          <a
+            href={googleReviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center justify-center rounded-[12px] border-[1.5px] border-aegean bg-surface px-4 py-2 text-[14px] font-semibold text-aegean-dark transition-colors hover:bg-aegean-tint"
+          >
+            Share your experience on Google
+          </a>
+        </div>
+      )}
+    </div>
+  );
 }

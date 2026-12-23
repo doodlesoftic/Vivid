@@ -107,19 +107,9 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
   const handleRequestSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!submission) return;
-    if (
-      (task.proofType === "screenshot" || task.proofType === "both") &&
-      !file &&
-      !submission.proofPath
-    ) {
-      toast.error("Please upload a screenshot showing your proof.");
-      return;
-    }
-    if (
-      (task.proofType === "text" || task.proofType === "both") &&
-      proofText.trim().length < 3
-    ) {
-      toast.error("Please enter your written proof before submitting.");
+    // Image is ALWAYS optional: text-only OR text + image are both valid
+    if (proofText.trim().length < 1 && !file && !submission.proofPath) {
+      toast.error("Please enter your written response before submitting.");
       return;
     }
     setSubmitConfirmOpen(true);
@@ -263,7 +253,7 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                   </p>
                 ) : task.slotsLeft <= 0 ? (
                   <p className="rounded-[10px] border border-ink/20 bg-lime-tint px-3.5 py-2.5 text-[14px] font-semibold text-ink">
-                    All slots for this task are full.
+                    This task has already been completed. Please wait for another task.
                   </p>
                 ) : (
                   <div className="space-y-2.5">
@@ -338,67 +328,62 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                   </div>
                 )}
 
-                {(task.proofType === "screenshot" || task.proofType === "both") && (
-                  <div className="space-y-2">
-                    <Label htmlFor="proof-file">
-                      Add screenshot / image proof (JPG, PNG, or WebP, max 5 MB)
-                    </Label>
-                    <label
-                      htmlFor="proof-file"
-                      className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-aegean/40 bg-aegean-tint/60 px-4 py-5 text-center transition-colors hover:border-aegean hover:bg-aegean-tint"
-                    >
-                      <ImagePlus className="h-7 w-7 text-aegean-dark" aria-hidden="true" />
-                      <span className="text-[14px] font-semibold text-aegean-dark">
-                        {file ? "Change screenshot image" : "Click to add screenshot image"}
-                      </span>
-                      <span className="text-[12px] text-muted-text">
-                        JPG, PNG, or WebP · up to 5 MB
-                      </span>
-                    </label>
-                    <input
-                      id="proof-file"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
-                      className="sr-only"
-                    />
-                    {filePreview && (
-                      <div className="relative overflow-hidden rounded-[12px] border border-border-subtle bg-surface p-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={filePreview}
-                          alt="Selected screenshot proof preview"
-                          className="max-h-56 w-full rounded-[8px] object-contain"
-                        />
-                        <div className="mt-2 flex items-center justify-between gap-2 px-1">
-                          <span className="truncate text-[12px] text-muted-text">
-                            {file?.name}
-                          </span>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleFileChange(null)}
-                          >
-                            <Trash2 aria-hidden="true" />
-                            Remove
-                          </Button>
-                        </div>
+                <div className="space-y-2">
+                  <Label htmlFor="proof-file">
+                    Screenshot / image (optional — JPG, PNG, or WebP, max 5 MB)
+                  </Label>
+                  <label
+                    htmlFor="proof-file"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-aegean bg-aegean-tint/60 px-4 py-5 text-center transition-colors hover:bg-aegean-tint"
+                  >
+                    <ImagePlus className="h-7 w-7 text-aegean-dark" aria-hidden="true" />
+                    <span className="text-[14px] font-semibold text-aegean-dark">
+                      {file ? "Change screenshot image" : "Add image (optional)"}
+                    </span>
+                    <span className="text-[12px] text-muted-text">
+                      JPG, PNG, or WebP · up to 5 MB · text-only is valid
+                    </span>
+                  </label>
+                  <input
+                    id="proof-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
+                    className="sr-only"
+                  />
+                  {filePreview && (
+                    <div className="relative overflow-hidden rounded-[12px] border border-border-subtle bg-surface p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={filePreview}
+                        alt="Selected screenshot proof preview"
+                        className="max-h-56 w-full rounded-[8px] object-contain"
+                      />
+                      <div className="mt-2 flex items-center justify-between gap-2 px-1">
+                        <span className="truncate text-[12px] text-muted-text">
+                          {file?.name}
+                        </span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleFileChange(null)}
+                        >
+                          <Trash2 aria-hidden="true" />
+                          Remove
+                        </Button>
                       </div>
-                    )}
-                  </div>
-                )}
+                    </div>
+                  )}
+                </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="proof-text">
-                    {task.proofType === "screenshot" ? "Optional note" : "Written proof"}
-                  </Label>
+                  <Label htmlFor="proof-text">Your response / proof text</Label>
                   <Textarea
                     id="proof-text"
                     value={proofText}
                     onChange={(e) => setProofText(e.target.value)}
-                    placeholder="Enter your answer or helpful context for the reviewer..."
-                    required={task.proofType === "text" || task.proofType === "both"}
+                    placeholder="Write your completed task details or handle here..."
                   />
                 </div>
 

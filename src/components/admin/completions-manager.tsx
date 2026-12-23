@@ -90,8 +90,8 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            { key: "under_review", label: "Pending review" },
-            { key: "completed", label: "Completed" },
+            { key: "under_review", label: "Pending" },
+            { key: "completed", label: "Approved" },
             { key: "rejected", label: "Rejected" },
             { key: "all", label: "All" },
           ] as const
@@ -147,7 +147,7 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
                     </div>
                   )}
 
-                  {item.proofPath && (
+                  {item.proofPath ? (
                     <div>
                       <button
                         type="button"
@@ -160,6 +160,10 @@ export function CompletionsManager({ items }: { items: ReviewQueueItem[] }) {
                         View uploaded screenshot
                       </button>
                     </div>
+                  ) : (
+                    <p className="text-[13px] font-medium text-muted-text">
+                      No image uploaded
+                    </p>
                   )}
 
                   {item.rejectReason && (

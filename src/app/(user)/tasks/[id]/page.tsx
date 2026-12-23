@@ -26,7 +26,7 @@ export default async function UserTaskDetailPage({
       .from("task_submissions")
       .select("id", { count: "exact", head: true })
       .eq("task_id", id)
-      .eq("status", "completed"),
+      .in("status", ["under_review", "completed"]),
   ]);
 
   if (!task || (task.status !== "published" && !sub)) {
