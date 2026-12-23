@@ -12,9 +12,11 @@ import {
   Download,
   FileClock,
   TrendingUp,
+  Wallet,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { updateUpiIdAction } from "@/app/actions/auth";
 import { requestWithdrawalAction } from "@/app/actions/withdrawals";
 import { CoinCounter } from "@/components/shared/coin-counter";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -102,6 +104,33 @@ export function WalletView({
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawUpi, setWithdrawUpi] = useState(userUpiId || "");
   const [requesting, setRequesting] = useState(false);
+
+  // Inline UPI ID state on Wallet page
+  const [savedUpi, setSavedUpi] = useState(userUpiId || "");
+  const [upiDraft, setUpiDraft] = useState(userUpiId || "");
+  const [editingUpi, setEditingUpi] = useState(!userUpiId);
+  const [savingUpi, setSavingUpi] = useState(false);
+
+  const handleSaveWalletUpi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = upiDraft.trim();
+    if (!clean) {
+      toast.error("Please enter your UPI ID.");
+      return;
+    }
+    setSavingUpi(true);
+    const res = await updateUpiIdAction(clean);
+    setSavingUpi(false);
+    if (!res.success) {
+      toast.error(res.error || "Could not save UPI ID.");
+      return;
+    }
+    setSavedUpi(clean);
+    setWithdrawUpi(clean);
+    setEditingUpi(false);
+    toast.success("UPI ID saved for rewards & withdrawals");
+    router.refresh();
+  };
 
   const pendingWithdrawTotal = useMemo(
     () =>
@@ -232,7 +261,7 @@ export function WalletView({
               variant="cta"
               disabled={withdrawableBalance <= 0}
               onClick={() => {
-                setWithdrawUpi(userUpiId || "");
+                setWithdrawUpi(savedUpi || "");
                 setWithdrawAmount(withdrawableBalance > 0 ? String(withdrawableBalance) : "");
                 setWithdrawOpen(true);
               }}
@@ -280,6 +309,95 @@ export function WalletView({
           icon={<FileClock className="h-4 w-4" />}
         />
       </div>
+
+      {/* Payout UPI ID Card / Missing UPI Prompt */}
+      <Card
+        className={cn(
+          "p-4 sm:p-5",
+          savedUpi
+            ? "border-success/25 bg-success-tint/50"
+            : "border-attention-text/30 bg-attention-bg"
+        )}
+      >
+        {!editingUpi && savedUpi ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-success text-white">
+                <Wallet className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[12px] font-medium text-muted-text">Payout UPI ID</p>
+                <p className="truncate text-[15px] font-bold text-ink">{savedUpi}</p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setUpiDraft(savedUpi);
+                setEditingUpi(true);
+              }}
+              className="self-start sm:self-auto"
+            >
+              Edit UPI ID
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={handleSaveWalletUpi} className="space-y-3">
+            <div className="flex items-start gap-2.5">
+              <span
+                className={cn(
+                  "mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]",
+                  savedUpi
+                    ? "bg-success/15 text-success"
+                    : "bg-attention-text/15 text-attention-text"
+                )}
+              >
+                <Wallet className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[14px] font-semibold text-ink">
+                  {savedUpi ? "Update your UPI ID" : "Add your UPI ID to get rewards"}
+                </p>
+                <p className="text-[13px] text-muted-text">
+                  Enter your UPI ID so the admin can send your reward payouts smoothly.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <Input
+                value={upiDraft}
+                onChange={(e) => setUpiDraft(e.target.value)}
+                placeholder="e.g. name@okicici or 9876543210@ybl"
+                aria-label="UPI ID"
+                className="h-11 bg-surface sm:max-w-sm"
+                required
+              />
+              <div className="flex gap-2">
+                <Button
+                  type="submit"
+                  variant="cta"
+                  isLoading={savingUpi}
+                  className="min-h-[44px]"
+                >
+                  Save UPI ID
+                </Button>
+                {savedUpi && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setEditingUpi(false)}
+                    className="min-h-[44px]"
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </div>
+          </form>
+        )}
+      </Card>
 
       {/* Withdrawal Requests History */}
       {withdrawals.length > 0 && (
