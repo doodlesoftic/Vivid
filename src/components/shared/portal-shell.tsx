@@ -114,18 +114,14 @@ export function PortalShell({
       {/* Horizontal Top Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-white/15 bg-aegean text-white">
         <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          {/* Left: Light Logo + sentence-case portal label */}
-          <div className="flex shrink-0 items-center gap-3">
+          {/* Left: Brand Logo */}
+          <div className="flex shrink-0 items-center">
             <Link
               href={items[0]?.href || "/"}
               className="flex items-center rounded-[8px] py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
             >
               <BrandLogo tone="light" compact className="[&_img]:h-9 [&_img]:w-auto" />
             </Link>
-            <span className="hidden h-5 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
-            <span className="hidden text-[13px] font-medium text-white/90 sm:inline-flex">
-              {portalLabel}
-            </span>
           </div>
 
           {/* Center: Horizontal Navigation Menu */}
