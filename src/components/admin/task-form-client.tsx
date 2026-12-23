@@ -141,8 +141,13 @@ export function TaskFormClient({
       toast.success(isEditing ? "Task updated — live for users now" : "Task created");
       router.push("/admin/tasks");
       router.refresh();
-    } catch {
-      toast.error("Could not save task. Please try again.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.toLowerCase().includes("failed to find server action")) {
+        toast.error("App was just updated. Please refresh this page and click Save again.");
+      } else {
+        toast.error(msg || "Could not save task. Please try again.");
+      }
     } finally {
       setSaving(false);
     }
