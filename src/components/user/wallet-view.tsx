@@ -42,16 +42,16 @@ export function WalletView({
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="flex flex-col justify-between gap-4 border-aegean bg-aegean p-6 text-linen sm:col-span-2">
+        <Card className="flex flex-col justify-between gap-4 border-aegean bg-aegean p-6 text-ink sm:col-span-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[14px] font-medium text-linen/90">Available coin balance</span>
+            <span className="text-[14px] font-semibold text-ink/85">Available coin balance</span>
             <Badge variant="accent">
               <Coins aria-hidden="true" />
               Verified
             </Badge>
           </div>
-          <CoinCounter value={balance} className="text-linen" />
-          <p className="text-[13px] text-linen/80">
+          <CoinCounter value={balance} className="text-ink" />
+          <p className="text-[13px] text-ink/75">
             Coins are credited after an admin approves your task proof.
           </p>
         </Card>

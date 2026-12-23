@@ -75,16 +75,16 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop fixed blue sidebar */}
+      {/* Desktop fixed cyan sidebar */}
       <aside
         aria-label={`${portalLabel} navigation`}
-        className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col bg-aegean text-linen md:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-aegean/25 bg-aegean text-ink md:flex"
       >
-        <div className="flex h-[72px] items-center justify-between border-b border-surface/12 px-6">
+        <div className="flex h-[72px] items-center justify-between border-b border-ink/10 px-6">
           <BrandLogo tone="light" />
         </div>
         <div className="px-6 pt-6 pb-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-linen/65">
+          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink/70">
             {portalLabel}
           </p>
         </div>
@@ -100,10 +100,10 @@ export function PortalShell({
                 prefetch={true}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-[12px] px-4 py-3 text-[14px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-linen",
+                  "flex items-center justify-between gap-3 rounded-[12px] px-4 py-3 text-[14px] font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                   active
-                    ? "bg-surface text-aegean shadow-soft font-bold"
-                    : "text-linen/88 hover:bg-surface/12 hover:text-linen"
+                    ? "bg-scarlet text-ink shadow-soft font-bold"
+                    : "text-ink/85 hover:bg-surface/35 hover:text-ink"
                 )}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -111,7 +111,7 @@ export function PortalShell({
                   <span className="truncate">{item.label}</span>
                 </span>
                 {showBadge && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-scarlet px-1.5 text-[11px] font-bold text-linen tabular-nums">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-scarlet tabular-nums">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -121,18 +121,18 @@ export function PortalShell({
         </nav>
 
         {(userName || onLogout) && (
-          <div className="border-t border-surface/15 p-4">
+          <div className="border-t border-ink/10 p-4">
             {userName && (
               <div className="mb-3 px-2">
-                <p className="truncate text-[14px] font-bold text-linen">{userName}</p>
-                {userMeta && <p className="truncate text-[12px] text-linen/75">{userMeta}</p>}
+                <p className="truncate text-[14px] font-bold text-ink">{userName}</p>
+                {userMeta && <p className="truncate text-[12px] text-ink/70">{userMeta}</p>}
               </div>
             )}
             {onLogout && (
               <button
                 type="button"
                 onClick={onLogout}
-                className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[14px] font-medium text-linen/90 transition-colors hover:bg-surface/12 hover:text-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-linen"
+                className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[14px] font-semibold text-ink/85 transition-colors hover:bg-surface/35 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Log out
@@ -143,15 +143,15 @@ export function PortalShell({
       </aside>
 
       {/* Mobile top bar */}
-      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-aegean px-4 text-linen md:hidden">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-aegean px-4 text-ink md:hidden">
         <BrandLogo tone="light" />
         <div className="flex items-center gap-2">
-          <span className="text-[12px] font-medium text-linen/80">{portalLabel}</span>
+          <span className="text-[12px] font-semibold text-ink/80">{portalLabel}</span>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-linen hover:bg-surface/15 focus-visible:outline-2 focus-visible:outline-linen"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-ink hover:bg-surface/35 focus-visible:outline-2 focus-visible:outline-ink"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -162,14 +162,14 @@ export function PortalShell({
       <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/50 md:hidden" />
-          <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-aegean text-linen shadow-lifted focus:outline-none md:hidden">
-            <div className="flex h-14 items-center justify-between border-b border-surface/15 px-5">
-              <DialogPrimitive.Title className="text-[16px] font-bold text-linen">
+          <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-aegean text-ink shadow-lifted focus:outline-none md:hidden">
+            <div className="flex h-14 items-center justify-between border-b border-ink/10 px-5">
+              <DialogPrimitive.Title className="text-[16px] font-bold text-ink">
                 {portalLabel} Menu
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
                 aria-label="Close navigation menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-linen hover:bg-surface/15 focus-visible:outline-2 focus-visible:outline-linen"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-ink hover:bg-surface/35 focus-visible:outline-2 focus-visible:outline-ink"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </DialogPrimitive.Close>
@@ -187,10 +187,10 @@ export function PortalShell({
                     onClick={() => setMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-[14px] font-medium transition-colors",
+                      "flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-[14px] font-semibold transition-colors",
                       active
-                        ? "bg-surface text-aegean"
-                        : "text-linen/90 hover:bg-surface/12 hover:text-linen"
+                        ? "bg-scarlet text-ink font-bold"
+                        : "text-ink/85 hover:bg-surface/35 hover:text-ink"
                     )}
                   >
                     <span className="flex items-center gap-3 min-w-0">
@@ -198,7 +198,7 @@ export function PortalShell({
                       <span className="truncate">{item.label}</span>
                     </span>
                     {showBadge && (
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-scarlet px-1.5 text-[11px] font-bold text-linen tabular-nums">
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-scarlet tabular-nums">
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     )}
@@ -207,11 +207,11 @@ export function PortalShell({
               })}
             </nav>
             {(userName || onLogout) && (
-              <div className="border-t border-surface/15 p-4">
+              <div className="border-t border-ink/10 p-4">
                 {userName && (
                   <div className="mb-3 px-2">
-                    <p className="truncate text-[14px] font-bold text-linen">{userName}</p>
-                    {userMeta && <p className="truncate text-[12px] text-linen/75">{userMeta}</p>}
+                    <p className="truncate text-[14px] font-bold text-ink">{userName}</p>
+                    {userMeta && <p className="truncate text-[12px] text-ink/70">{userMeta}</p>}
                   </div>
                 )}
                 {onLogout && (
@@ -221,7 +221,7 @@ export function PortalShell({
                       setMenuOpen(false);
                       onLogout();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[14px] font-medium text-linen/90 hover:bg-surface/12"
+                    className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[14px] font-semibold text-ink/85 hover:bg-surface/35"
                   >
                     <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Log out

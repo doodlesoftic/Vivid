@@ -17,16 +17,16 @@ export default async function AdminLoginPage() {
           <BrandLogo />
         </div>
         <div className="overflow-hidden rounded-[24px] border border-border-subtle bg-surface shadow-lifted">
-          <div className="flex items-center justify-between bg-aegean px-7 py-5 text-linen">
+          <div className="flex items-center justify-between bg-aegean px-7 py-5 text-ink">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-linen/80">
+              <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-ink/70">
                 Restricted Console
               </p>
-              <h1 className="mt-0.5 text-[22px] font-black tracking-[-0.02em] text-linen">
+              <h1 className="mt-0.5 text-[22px] font-black tracking-[-0.02em] text-ink">
                 Admin Sign In
               </h1>
             </div>
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-surface/15 text-linen">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-scarlet text-ink">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
@@ -40,7 +40,7 @@ export default async function AdminLoginPage() {
             <div className="mt-6 border-t border-border-subtle pt-5 text-center">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-text transition-colors hover:text-aegean"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-text transition-colors hover:text-aegean-dark"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to user sign in

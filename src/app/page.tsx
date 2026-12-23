@@ -17,59 +17,58 @@ export default async function HomePage() {
           aria-label="About Vivid and User Login"
           className="grid w-full overflow-hidden rounded-[24px] border border-border-subtle bg-surface shadow-lifted md:grid-cols-12"
         >
-          {/* Left: Bold Mediterranean showcase block */}
-          <div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-aegean p-8 text-linen sm:p-10 lg:p-12 md:col-span-7">
-            {/* Subtle decorative arch silhouettes */}
+          {/* Left: Bold Cyan + Lime showcase block */}
+          <div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-aegean p-8 text-ink sm:p-10 lg:p-12 md:col-span-7">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -bottom-24 h-72 w-72 vivid-arch bg-surface/8"
+              className="pointer-events-none absolute -right-16 -bottom-24 h-72 w-72 vivid-arch bg-scarlet/90"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-10 right-10 h-16 w-16 rounded-full bg-scarlet/90"
+              className="pointer-events-none absolute top-10 right-10 h-16 w-16 rounded-full bg-scarlet"
             />
 
             <div className="relative z-10 space-y-7">
               <div className="flex items-center justify-between gap-3">
                 <BrandLogo tone="light" />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/15 px-3 py-1 text-[12px] font-medium text-linen">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-scarlet px-3 py-1 text-[12px] font-bold text-ink">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   Task &amp; Reward Portal
                 </span>
               </div>
 
               <div className="space-y-4">
-                <h1 className="text-[30px] font-black leading-[1.1] tracking-[-0.03em] text-linen sm:text-[38px] lg:text-[42px]">
+                <h1 className="text-[30px] font-black leading-[1.1] tracking-[-0.03em] text-ink sm:text-[38px] lg:text-[42px]">
                   Complete tasks.
                   <br />
                   Earn real coins.
                 </h1>
-                <p className="max-w-md text-[15px] leading-[1.65] text-linen/90">
+                <p className="max-w-md text-[15px] leading-[1.65] text-ink/85">
                   Vivid connects verified members with curated tasks. Finish the steps, upload clear
                   proof, and earn coins straight into your wallet once approved.
                 </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-[16px] bg-surface/12 p-4">
-                  <CheckCircle2 className="h-5 w-5 text-linen" aria-hidden="true" />
-                  <p className="mt-2.5 text-[14px] font-bold text-linen">Pick a task</p>
-                  <p className="mt-0.5 text-[12px] text-linen/80">Clear steps &amp; deadlines</p>
+                <div className="rounded-[16px] bg-surface/90 p-4 shadow-soft">
+                  <CheckCircle2 className="h-5 w-5 text-aegean-dark" aria-hidden="true" />
+                  <p className="mt-2.5 text-[14px] font-bold text-ink">Pick a task</p>
+                  <p className="mt-0.5 text-[12px] text-muted-text">Clear steps &amp; deadlines</p>
                 </div>
-                <div className="rounded-[16px] bg-surface/12 p-4">
-                  <ShieldCheck className="h-5 w-5 text-linen" aria-hidden="true" />
-                  <p className="mt-2.5 text-[14px] font-bold text-linen">Verified proof</p>
-                  <p className="mt-0.5 text-[12px] text-linen/80">Reviewed by admin</p>
+                <div className="rounded-[16px] bg-surface/90 p-4 shadow-soft">
+                  <ShieldCheck className="h-5 w-5 text-aegean-dark" aria-hidden="true" />
+                  <p className="mt-2.5 text-[14px] font-bold text-ink">Verified proof</p>
+                  <p className="mt-0.5 text-[12px] text-muted-text">Reviewed by admin</p>
                 </div>
-                <div className="rounded-[16px] bg-surface/12 p-4">
-                  <Coins className="h-5 w-5 text-linen" aria-hidden="true" />
-                  <p className="mt-2.5 text-[14px] font-bold text-linen">Earn coins</p>
-                  <p className="mt-0.5 text-[12px] text-linen/80">Live wallet balance</p>
+                <div className="rounded-[16px] bg-scarlet p-4 shadow-soft">
+                  <Coins className="h-5 w-5 text-ink" aria-hidden="true" />
+                  <p className="mt-2.5 text-[14px] font-bold text-ink">Earn coins</p>
+                  <p className="mt-0.5 text-[12px] text-ink/80">Live wallet balance</p>
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center gap-4 text-[13px] text-linen/85">
+            <div className="relative z-10 flex flex-wrap items-center gap-4 text-[13px] font-medium text-ink/85">
               <span>Admin-verified accounts</span>
               <span aria-hidden="true">•</span>
               <span>Real-time notifications</span>
@@ -78,11 +77,11 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Right: Clean User Login card */}
+          {/* Right: Clean White User Login card */}
           <div className="flex flex-col justify-center bg-surface p-8 sm:p-10 lg:p-12 md:col-span-5">
             <div className="mx-auto w-full max-w-[360px] space-y-6">
               <div className="space-y-1.5">
-                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-aegean">
+                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-aegean-dark">
                   Welcome back
                 </p>
                 <h2 className="text-[26px] font-black leading-tight tracking-[-0.025em] text-ink">
@@ -94,7 +93,7 @@ export default async function HomePage() {
               </div>
 
               {user && (
-                <div className="space-y-3 rounded-[14px] border border-aegean/25 bg-aegean-tint p-4 text-[14px]">
+                <div className="space-y-3 rounded-[14px] border border-aegean/35 bg-aegean-tint p-4 text-[14px]">
                   <p className="text-ink">
                     Signed in as <strong>{user.fullName}</strong>.
                   </p>

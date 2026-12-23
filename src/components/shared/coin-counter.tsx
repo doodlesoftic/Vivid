@@ -63,7 +63,7 @@ export function CoinCounter({
         <span
           aria-hidden="true"
           className={cn(
-            "inline-flex shrink-0 items-center justify-center rounded-full bg-scarlet text-linen",
+            "inline-flex shrink-0 items-center justify-center rounded-full bg-scarlet text-ink",
             size === "lg" ? "h-10 w-10" : "h-7 w-7"
           )}
         >

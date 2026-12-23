@@ -24,16 +24,16 @@ export function StatCard({
     <Card
       className={cn(
         "vivid-card-interactive flex flex-col gap-3 p-6",
-        tone === "primary" && "border-aegean bg-aegean text-linen",
-        tone === "accent" && "border-scarlet/30",
+        tone === "primary" && "border-aegean bg-aegean text-ink",
+        tone === "accent" && "border-scarlet bg-lime-tint/60 text-ink",
         className
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <span
           className={cn(
-            "text-[14px] font-medium",
-            tone === "primary" ? "text-linen/90" : "text-muted-text"
+            "text-[14px] font-semibold",
+            tone === "primary" ? "text-ink/85" : "text-muted-text"
           )}
         >
           {label}
@@ -43,32 +43,22 @@ export function StatCard({
             aria-hidden="true"
             className={cn(
               "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
-              tone === "primary" && "bg-surface/15 text-linen",
-              tone === "accent" && "bg-error-tint text-scarlet",
-              tone === "success" && "bg-success-tint text-success",
-              tone === "default" && "bg-aegean-tint text-aegean"
+              tone === "primary" && "bg-surface/40 text-ink",
+              tone === "accent" && "bg-scarlet text-ink",
+              tone === "success" && "bg-aegean-tint text-aegean-dark",
+              tone === "default" && "bg-aegean-tint text-aegean-dark"
             )}
           >
             {icon}
           </span>
         )}
       </div>
-      <p
-        className={cn(
-          "type-stat",
-          tone === "primary" && "text-linen",
-          tone === "accent" && "text-scarlet",
-          tone === "success" && "text-success",
-          tone === "default" && "text-ink"
-        )}
-      >
-        {formatted}
-      </p>
+      <p className="type-stat text-ink">{formatted}</p>
       {helperText && (
         <p
           className={cn(
             "text-[13px]",
-            tone === "primary" ? "text-linen/80" : "text-muted-text"
+            tone === "primary" ? "text-ink/75" : "text-muted-text"
           )}
         >
           {helperText}

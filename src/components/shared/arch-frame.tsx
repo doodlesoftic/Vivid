@@ -16,7 +16,7 @@ export function ArchFrame({
       className={cn(
         "vivid-arch border border-border-subtle px-6 pt-8 pb-6",
         variant === "surface" && "bg-surface shadow-soft",
-        variant === "aegean" && "border-transparent bg-aegean text-linen",
+        variant === "aegean" && "border-transparent bg-aegean text-ink",
         variant === "linen" && "bg-linen-subtle/70",
         className
       )}

@@ -1,33 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Vivid Design System Palette */
-  --aegean: #1664b0;
-  --aegean-hover: #125293;
-  --linen: #efe8de;
-  --linen-subtle: #e5dccf;
-  --scarlet: #d21624;
-  --scarlet-hover: #b3121e;
+  /* Core Vivid Brand Palette: Cyan + Lime on Pure White */
+  --aegean: #00bcc8;
+  --aegean-hover: #00a3ad;
+  --aegean-dark: #007e87;
+  --aegean-tint: #e5f9fa;
+
+  --scarlet: #d0ff00;
+  --scarlet-hover: #bce600;
+  --lime-tint: #f4ffbf;
+
+  --linen: #ffffff;
+  --linen-subtle: #f2f7f8;
   --surface: #ffffff;
-  --ink: #1f2328;
-  --muted-text: #5f6368;
-  --success: #1f7a4d;
-  --success-tint: #ebf5ef;
-  --error-tint: #fbecee;
-  --aegean-tint: #eaf1f8;
-  --border-subtle: #e2d9cc;
+  --ink: #0f171a;
+  --muted-text: #526469;
+
+  /* Semantic feedback */
+  --success: #007e87;
+  --success-tint: #e5f9fa;
+  --error-tint: #f4ffbf;
+  --border-subtle: #dde7e9;
 
   /* Semantic tokens */
-  --background: var(--linen);
+  --background: #ffffff;
   --foreground: var(--ink);
   --card: var(--surface);
   --card-foreground: var(--ink);
   --primary: var(--aegean);
-  --primary-foreground: var(--linen);
+  --primary-foreground: var(--ink);
   --accent: var(--scarlet);
-  --accent-foreground: var(--linen);
-  --destructive: var(--scarlet);
-  --destructive-foreground: var(--linen);
+  --accent-foreground: var(--ink);
+  --destructive: var(--ink);
+  --destructive-foreground: var(--surface);
   --muted: var(--linen-subtle);
   --muted-foreground: var(--muted-text);
   --border: var(--border-subtle);
@@ -39,8 +45,8 @@
   --radius-pill: 9999px;
 
   /* Soft layered shadows */
-  --shadow-soft: 0 2px 10px rgba(31, 35, 40, 0.045), 0 1px 2px rgba(31, 35, 40, 0.03);
-  --shadow-lifted: 0 14px 34px rgba(31, 35, 40, 0.09), 0 4px 10px rgba(31, 35, 40, 0.04);
+  --shadow-soft: 0 2px 10px rgba(15, 23, 26, 0.05), 0 1px 2px rgba(15, 23, 26, 0.03);
+  --shadow-lifted: 0 14px 34px rgba(0, 188, 200, 0.14), 0 4px 12px rgba(15, 23, 26, 0.06);
 
   /* Layout */
   --sidebar-width: 264px;
@@ -49,11 +55,13 @@
 @theme inline {
   --color-aegean: var(--aegean);
   --color-aegean-hover: var(--aegean-hover);
+  --color-aegean-dark: var(--aegean-dark);
   --color-aegean-tint: var(--aegean-tint);
   --color-linen: var(--linen);
   --color-linen-subtle: var(--linen-subtle);
   --color-scarlet: var(--scarlet);
   --color-scarlet-hover: var(--scarlet-hover);
+  --color-lime-tint: var(--lime-tint);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted-text: var(--muted-text);
@@ -109,7 +117,7 @@
     overflow-x: hidden;
   }
 
-  /* Keep autofilled inputs clean white instead of browser blue */
+  /* Keep autofilled inputs clean white */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
@@ -195,7 +203,7 @@
   .vivid-card-interactive:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-lifted);
-    border-color: rgba(22, 100, 176, 0.28);
+    border-color: var(--aegean);
   }
 
   .vivid-arch {

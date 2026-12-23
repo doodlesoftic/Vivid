@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
-  <rect width="640" height="360" fill="#EFE8DE"/>
-  <path d="M120 360V180C120 120 168 72 228 72H412C472 72 520 120 520 180V360H120Z" fill="#1664B0"/>
+  <rect width="640" height="360" fill="#FFFFFF"/>
+  <path d="M120 360V180C120 120 168 72 228 72H412C472 72 520 120 520 180V360H120Z" fill="#00BCC8"/>
   <rect x="200" y="120" width="240" height="170" rx="16" fill="#FFFFFF"/>
-  <rect x="230" y="154" width="120" height="16" rx="8" fill="#D21624"/>
-  <rect x="230" y="186" width="180" height="12" rx="6" fill="#1664B0"/>
-  <rect x="230" y="212" width="150" height="12" rx="6" fill="#EFE8DE"/>
-  <rect x="230" y="238" width="110" height="12" rx="6" fill="#EFE8DE"/>
+  <rect x="230" y="154" width="120" height="16" rx="8" fill="#D0FF00"/>
+  <rect x="230" y="186" width="180" height="12" rx="6" fill="#00BCC8"/>
+  <rect x="230" y="212" width="150" height="12" rx="6" fill="#0F171A"/>
+  <rect x="230" y="238" width="110" height="12" rx="6" fill="#E5F9FA"/>
 </svg>
