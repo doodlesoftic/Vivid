@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Archive,
+  CheckCircle2,
   Coins,
   Copy,
   Eye,
@@ -38,6 +39,7 @@ import { formatCoins, formatDate } from "@/lib/utils";
 
 export interface AdminTaskItem extends TaskRecord {
   completedCount: number;
+  completedByNames: string[];
   submissionCount: number;
 }
 
@@ -150,6 +152,18 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
                     Ends: <strong className="text-ink">{formatDate(task.endsAt)}</strong>
                   </span>
                 </div>
+
+                {task.completedByNames.length > 0 && (
+                  <div className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-[8px] border border-success/25 bg-success-tint px-3 py-1.5 text-[13px] text-success">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Task completed by{" "}
+                      <strong className="font-semibold">
+                        {task.completedByNames.join(", ")}
+                      </strong>
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-5 flex flex-wrap gap-2 border-t border-border-subtle pt-4">
