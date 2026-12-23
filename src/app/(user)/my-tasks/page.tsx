@@ -99,7 +99,7 @@ export default async function MyTasksPage({
   const tabs: Array<{ key: TabKey; label: string; count: number }> = [
     { key: "in_progress", label: "In progress", count: inProgress.length },
     { key: "in_review", label: "In review", count: inReview.length },
-    { key: "approved", label: "Approved", count: approved.length },
+    { key: "approved", label: "Completed tasks", count: approved.length },
     { key: "rejected", label: "Rejected", count: rejected.length },
   ];
 

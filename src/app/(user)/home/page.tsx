@@ -109,7 +109,7 @@ export default async function UserHomePage() {
     if (s.reviewed_at && s.status === "completed") {
       activities.push({
         id: `app-${s.id}`,
-        title: `Approved: ${taskTitle}`,
+        title: `Completed: ${taskTitle}`,
         meta: `+${formatCoins(t?.coin_reward || 0)} coins`,
         at: s.reviewed_at,
         href: "/my-tasks?tab=approved",
@@ -167,7 +167,7 @@ export default async function UserHomePage() {
       tone: "text-attention-text bg-attention-bg",
     },
     {
-      label: "Approved",
+      label: "Completed tasks",
       count: approvedCount,
       href: "/my-tasks?tab=approved",
       icon: CheckCircle2,
