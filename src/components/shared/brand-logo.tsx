@@ -9,8 +9,8 @@ interface BrandLogoProps {
 export function BrandLogo({ tone = "dark", compact = false, className }: BrandLogoProps) {
   const src =
     tone === "light"
-      ? "/images/vivid-logo-light.png"
-      : "/images/vivid-logo-dark.png";
+      ? "/images/vivid-brand-white.png"
+      : "/images/vivid-brand-color.png";
 
   return (
     <span className={cn("inline-flex items-center select-none", className)}>
