@@ -24,7 +24,7 @@ export const SIGN_UP_CARDS: FeatureCardData[] = [
 ];
 
 function CardIcon({ name, active }: { name: FeatureCardData["icon"]; active: boolean }) {
-  const cls = cn("h-5 w-5", active ? "text-[#111718]" : "text-[#17717D]");
+  const cls = cn("h-5 w-5", active ? "text-[#142326]" : "text-[#1F6A6E]");
   switch (name) {
     case "task":
       return <CheckCircle2 className={cls} aria-hidden="true" />;
@@ -91,7 +91,7 @@ export function FeatureCards({
               <motion.div
                 layoutId={compact ? "auth-card-hl-mobile" : "auth-card-hl-desktop"}
                 transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                style={{ backgroundColor: AUTH_COLORS.lime }}
+                style={{ backgroundColor: AUTH_COLORS.amber }}
                 className="pointer-events-none absolute inset-0 rounded-[16px]"
               />
             )}
@@ -107,7 +107,7 @@ export function FeatureCards({
                       animate={{ opacity: 0, x: dx, y: -58 - i * 8, scale: 1.15 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.75, delay: i * 0.06, ease: "easeOut" }}
-                      style={{ backgroundColor: AUTH_COLORS.lime }}
+                      style={{ backgroundColor: AUTH_COLORS.amber }}
                       className="pointer-events-none absolute top-2 right-6 z-20 inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#111718] text-[10px] font-black text-[#111718]"
                     >
                       ₹

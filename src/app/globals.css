@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Vivid Brand Palette: Cyan + Lime on Pure White */
-  --aegean: #00bcc8;
-  --aegean-hover: #00a3ad;
-  --aegean-dark: #007e87;
-  --aegean-tint: #e5f9fa;
+  /* Core Vivid Brand Palette: Teal + Orange + Soft Aqua & Peach on White */
+  --aegean: #3c9a9e;
+  --aegean-hover: #328387;
+  --aegean-dark: #1f6a6e;
+  --aegean-tint: #c0dedf;
+  --aegean-tint-soft: #eaf4f4;
 
-  --scarlet: #d0ff00;
-  --scarlet-hover: #bce600;
-  --lime-tint: #f4ffbf;
+  --scarlet: #f4790d;
+  --scarlet-hover: #fe8e17;
+  --lime-tint: #f4be6b;
+  --orange-soft: #fff2e0;
+  --orange-dark: #a64a00;
 
   --linen: #ffffff;
-  --linen-subtle: #f2f7f8;
+  --linen-subtle: #f3f7f7;
   --surface: #ffffff;
-  --ink: #0f171a;
-  --muted-text: #526469;
+  --ink: #142326;
+  --muted-text: #4d6266;
 
   /* Semantic feedback */
-  --success: #007e87;
-  --success-tint: #e5f9fa;
-  --error-tint: #f4ffbf;
-  --border-subtle: #dde7e9;
+  --success: #1f6a6e;
+  --success-tint: #eaf4f4;
+  --error-tint: #fff2e0;
+  --border-subtle: #d4e3e4;
 
   /* Semantic tokens */
   --background: #ffffff;
@@ -45,8 +48,8 @@
   --radius-pill: 9999px;
 
   /* Soft layered shadows */
-  --shadow-soft: 0 2px 10px rgba(15, 23, 26, 0.05), 0 1px 2px rgba(15, 23, 26, 0.03);
-  --shadow-lifted: 0 14px 34px rgba(0, 188, 200, 0.14), 0 4px 12px rgba(15, 23, 26, 0.06);
+  --shadow-soft: 0 2px 10px rgba(20, 35, 38, 0.055), 0 1px 2px rgba(20, 35, 38, 0.03);
+  --shadow-lifted: 0 14px 34px rgba(60, 154, 158, 0.16), 0 4px 12px rgba(20, 35, 38, 0.06);
 
   /* Layout */
   --sidebar-width: 264px;
@@ -56,12 +59,15 @@
   --color-aegean: var(--aegean);
   --color-aegean-hover: var(--aegean-hover);
   --color-aegean-dark: var(--aegean-dark);
-  --color-aegean-tint: var(--aegean-tint);
+  --color-aegean-tint: var(--aegean-tint-soft);
+  --color-aqua-soft: var(--aegean-tint);
   --color-linen: var(--linen);
   --color-linen-subtle: var(--linen-subtle);
   --color-scarlet: var(--scarlet);
   --color-scarlet-hover: var(--scarlet-hover);
-  --color-lime-tint: var(--lime-tint);
+  --color-lime-tint: var(--orange-soft);
+  --color-peach: var(--lime-tint);
+  --color-orange-dark: var(--orange-dark);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted-text: var(--muted-text);

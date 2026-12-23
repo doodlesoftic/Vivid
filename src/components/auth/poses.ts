@@ -1,10 +1,12 @@
 export const AUTH_COLORS = {
-  teal: "#31B0C0",
-  lime: "#C7FF1A",
-  deepTeal: "#17717D",
-  ink: "#111718",
-  paleTeal: "#E9F7F8",
-  error: "#D9482B",
+  teal: "#3C9A9E",
+  lime: "#F4790D", // Main vibrant orange accent
+  amber: "#FE8E17",
+  peach: "#F4BE6B",
+  deepTeal: "#1F6A6E",
+  ink: "#142326",
+  paleTeal: "#C0DEDF",
+  error: "#B83A00",
   white: "#FFFFFF",
 } as const;
 
@@ -27,20 +29,20 @@ export type CharacterMood =
 
 export interface CharacterReactionState {
   mood: CharacterMood;
-  caretRatio: number; // 0..1 inside active email/text input
+  caretRatio: number;
   isPasswordVisible: boolean;
   confirmMatches: boolean | null;
 }
 
 export interface CharacterPose {
-  lean: number; // degrees
-  bend: number; // px horizontal top bend
-  height: number; // scaleY
-  squash: number; // scaleX
-  faceOffsetX: number; // px
-  faceOffsetY: number; // px
-  pupilX: number; // px
-  pupilY: number; // px
+  lean: number;
+  bend: number;
+  height: number;
+  squash: number;
+  faceOffsetX: number;
+  faceOffsetY: number;
+  pupilX: number;
+  pupilY: number;
   eyesClosed?: boolean;
   expression: "smile" | "neutral" | "wary" | "puzzled" | "sad" | "happy" | "patient";
 }
@@ -67,8 +69,6 @@ export interface AuthFormSignals {
   isHoveringPanel: boolean;
 }
 
-// Priority order per spec:
-// success or submitting > error > password visible > password focused > other field focused > hover > idle
 export function deriveMood(signals: AuthFormSignals): CharacterMood {
   if (signals.submissionState === "signin_success") return "signin_success";
   if (signals.submissionState === "signup_success") return "signup_success";

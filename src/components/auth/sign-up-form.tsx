@@ -127,7 +127,7 @@ export function SignUpForm({
               id="signup-name"
               placeholder="2 to 60 characters"
               className={cn(
-                "h-11 w-full rounded-[10px] border bg-white px-3.5 text-[15px] text-[#111718] outline-none transition-colors focus:border-[#31B0C0] focus:ring-2 focus:ring-[#31B0C0]/25",
+                "h-11 w-full rounded-[10px] border bg-white px-3.5 text-[15px] text-[#111718] outline-none transition-colors focus:border-[#3C9A9E] focus:ring-2 focus:ring-[#C0DEDF]",
                 errors.fullName ? "border-[#D9482B]" : "border-[#D6E3E5]"
               )}
               {...nameField}
@@ -154,7 +154,7 @@ export function SignUpForm({
               inputMode="numeric"
               placeholder="10-digit Indian mobile"
               className={cn(
-                "h-11 w-full rounded-[10px] border bg-white px-3.5 text-[15px] text-[#111718] outline-none transition-colors focus:border-[#31B0C0] focus:ring-2 focus:ring-[#31B0C0]/25",
+                "h-11 w-full rounded-[10px] border bg-white px-3.5 text-[15px] text-[#111718] outline-none transition-colors focus:border-[#3C9A9E] focus:ring-2 focus:ring-[#C0DEDF]",
                 errors.phone ? "border-[#D9482B]" : "border-[#D6E3E5]"
               )}
               {...phoneField}
@@ -181,7 +181,7 @@ export function SignUpForm({
               autoComplete="email"
               placeholder="you@example.com"
               className={cn(
-                "h-11 w-full rounded-[10px] border bg-white px-3.5 text-[15px] text-[#111718] outline-none transition-colors focus:border-[#31B0C0] focus:ring-2 focus:ring-[#31B0C0]/25",
+                "h-11 w-full rounded-[10px] border bg-white px-3.5 text-[15px] text-[#111718] outline-none transition-colors focus:border-[#3C9A9E] focus:ring-2 focus:ring-[#C0DEDF]",
                 errors.email ? "border-[#D9482B]" : "border-[#D6E3E5]"
               )}
               {...emailField}
@@ -217,7 +217,7 @@ export function SignUpForm({
                   autoComplete="new-password"
                   placeholder="8+ chars"
                   className={cn(
-                    "h-11 w-full rounded-[10px] border bg-white px-3 pr-10 text-[14px] text-[#111718] outline-none transition-colors focus:border-[#31B0C0] focus:ring-2 focus:ring-[#31B0C0]/25",
+                    "h-11 w-full rounded-[10px] border bg-white px-3 pr-10 text-[14px] text-[#111718] outline-none transition-colors focus:border-[#3C9A9E] focus:ring-2 focus:ring-[#C0DEDF]",
                     errors.password ? "border-[#D9482B]" : "border-[#D6E3E5]"
                   )}
                   {...passwordField}
@@ -268,7 +268,7 @@ export function SignUpForm({
                 autoComplete="new-password"
                 placeholder="Repeat password"
                 className={cn(
-                  "h-11 w-full rounded-[10px] border bg-white px-3 text-[14px] text-[#111718] outline-none transition-colors focus:border-[#31B0C0] focus:ring-2 focus:ring-[#31B0C0]/25",
+                  "h-11 w-full rounded-[10px] border bg-white px-3 text-[14px] text-[#111718] outline-none transition-colors focus:border-[#3C9A9E] focus:ring-2 focus:ring-[#C0DEDF]",
                   errors.confirmPassword ? "border-[#D9482B]" : "border-[#D6E3E5]"
                 )}
                 {...confirmField}
@@ -305,8 +305,8 @@ export function SignUpForm({
             <button
               type="submit"
               disabled={isSubmitting}
-              style={{ backgroundColor: AUTH_COLORS.teal }}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-bold text-[#111718] transition-all duration-150 hover:opacity-92 active:scale-[0.99] disabled:opacity-60"
+              style={{ backgroundColor: AUTH_COLORS.lime }}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-bold text-[#142326] shadow-sm transition-all duration-150 hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Create account

@@ -409,11 +409,11 @@ export function CharacterStage({
         )}
         role="presentation"
       >
-        {/* Soft lime arch INSIDE the SVG so its bottom sits 100% flush on y=210 */}
+        {/* Soft peach arch INSIDE the SVG so its bottom sits 100% flush on y=210 */}
         <path
           d="M 12 210 C 12 68 348 68 348 210 Z"
-          fill={AUTH_COLORS.lime}
-          fillOpacity="0.34"
+          fill={AUTH_COLORS.peach}
+          fillOpacity="0.52"
         />
 
         {/* 1. Tall character (back left): base locked at x=26..112, y=210 */}
@@ -530,7 +530,7 @@ export function CharacterStage({
           y1={BASELINE_Y}
           x2="352"
           y2={BASELINE_Y}
-          stroke="#111718"
+          stroke="#142326"
           strokeOpacity="0.22"
           strokeWidth="2.5"
           strokeLinecap="round"

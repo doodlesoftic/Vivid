@@ -85,9 +85,9 @@ export function AuthShell({
         onMouseEnter={() => updateSignals({ isHoveringPanel: true })}
         onMouseLeave={() => updateSignals({ isHoveringPanel: false })}
         style={{
-          boxShadow: "0 20px 60px rgba(49, 176, 192, 0.16), 0 4px 16px rgba(17, 23, 24, 0.06)",
+          boxShadow: "0 20px 60px rgba(60, 154, 158, 0.2), 0 4px 16px rgba(20, 35, 38, 0.06)",
         }}
-        className="w-full max-w-[1080px] overflow-hidden rounded-[24px] border border-[#E1EEF0] bg-white lg:min-h-[760px]"
+        className="w-full max-w-[1080px] overflow-hidden rounded-[24px] border border-[#C0DEDF] bg-white lg:min-h-[760px]"
       >
         {/* Mobile (<900px) compact character header */}
         <div
@@ -117,8 +117,8 @@ export function AuthShell({
               <div className="flex items-center justify-between gap-4">
                 <BrandLogo tone="light" className="[&_img]:h-16" />
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold text-[#111718]"
-                  style={{ backgroundColor: AUTH_COLORS.lime }}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold text-[#142326]"
+                  style={{ backgroundColor: AUTH_COLORS.peach }}
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   Task &amp; Reward Portal
