@@ -19,10 +19,11 @@ export const metadata: Metadata = {
   description: "Complete tasks, submit proof, and earn coins in your Vivid wallet.",
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/images/vivid-coin-favicon.png", type: "image/png" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/images/vivid-favicon-v2.png?v=2", type: "image/png" },
     ],
-    apple: "/images/vivid-coin-favicon.png",
+    shortcut: "/images/vivid-favicon-v2.png?v=2",
+    apple: "/images/vivid-favicon-v2.png?v=2",
   },
 };
 
