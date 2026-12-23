@@ -30,6 +30,7 @@ export const USER_NAV_ITEMS: NavItem[] = [
   { label: "Completed Tasks", href: "/completed", iconName: "check-circle", mobilePrimary: true },
   { label: "Rejected Tasks", href: "/rejected", iconName: "x-circle", mobilePrimary: true },
   { label: "Wallet", href: "/wallet", iconName: "wallet", mobilePrimary: true },
+  { label: "Notifications", href: "/notifications", iconName: "bell" },
 ];
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [
@@ -37,6 +38,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: "Users", href: "/admin/users", iconName: "users", mobilePrimary: true },
   { label: "Tasks", href: "/admin/tasks", iconName: "list-todo", mobilePrimary: true },
   { label: "Completions", href: "/admin/completions", iconName: "file-check", mobilePrimary: true },
+  { label: "Notifications", href: "/admin/notifications", iconName: "bell" },
 ];
 
 export const MAX_PROOF_FILE_BYTES = 5 * 1024 * 1024; // 5 MB

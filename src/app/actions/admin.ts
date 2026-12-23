@@ -196,9 +196,28 @@ export async function createTaskAction(rawInput: unknown): Promise<AdminActionRe
     target_id: createdTask.id,
   });
 
+  if (data.status === "published") {
+    const { data: approvedUsers } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("role", "user")
+      .eq("status", "approved");
+
+    if (approvedUsers && approvedUsers.length > 0) {
+      await supabase.from("notifications").insert(
+        approvedUsers.map((u) => ({
+          user_id: u.id,
+          title: "New task available",
+          body: `"${createdTask.title}" is now live. Earn ${data.coinReward} coins!`,
+        }))
+      );
+    }
+  }
+
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
   revalidatePath("/tasks");
+  revalidatePath("/notifications");
   return { success: true };
 }
 
@@ -226,9 +245,28 @@ export async function toggleTaskStatusAction(input: {
     target_id: task.id,
   });
 
+  if (input.status === "published") {
+    const { data: approvedUsers } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("role", "user")
+      .eq("status", "approved");
+
+    if (approvedUsers && approvedUsers.length > 0) {
+      await supabase.from("notifications").insert(
+        approvedUsers.map((u) => ({
+          user_id: u.id,
+          title: "New task published",
+          body: `"${task.title}" is now open. Complete it to earn coins!`,
+        }))
+      );
+    }
+  }
+
   revalidatePath("/admin");
   revalidatePath("/admin/tasks");
   revalidatePath("/tasks");
+  revalidatePath("/notifications");
   return { success: true };
 }
 

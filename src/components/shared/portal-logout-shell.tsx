@@ -9,12 +9,14 @@ export function PortalLogoutShell({
   portalLabel,
   userName,
   userMeta,
+  unreadCount = 0,
   children,
 }: {
   items: NavItem[];
   portalLabel: string;
   userName: string;
   userMeta: string;
+  unreadCount?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -23,6 +25,7 @@ export function PortalLogoutShell({
       portalLabel={portalLabel}
       userName={userName}
       userMeta={userMeta}
+      unreadCount={unreadCount}
       onLogout={() => {
         void logoutAction();
       }}

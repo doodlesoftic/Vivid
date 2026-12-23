@@ -34,14 +34,14 @@ export default async function RejectedTasksPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Rejected Tasks"
-        description="Review the rejection reason and resubmit proof before the task deadline."
+        title="Rejected / Cancelled Tasks"
+        description="Review rejected or cancelled tasks and resubmit proof before the task deadline."
       />
 
       {rejected.length === 0 ? (
         <EmptyState
-          title="No rejected tasks"
-          description="Great work! You have no rejected submissions right now."
+          title="No rejected or cancelled tasks"
+          description="Great work! You have no rejected or cancelled tasks right now."
           icon={<XCircle className="h-8 w-8" />}
           action={
             <Button asChild variant="primary">

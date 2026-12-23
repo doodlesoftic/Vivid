@@ -15,7 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { startTaskAction, submitProofAction } from "@/app/actions/tasks";
+import { cancelTaskAction, startTaskAction, submitProofAction } from "@/app/actions/tasks";
 import { SubmissionStatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,9 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
   const router = useRouter();
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const [starting, setStarting] = useState(false);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
 
   const [proofText, setProofText] = useState(submission?.proofText || "");
   const [file, setFile] = useState<File | null>(null);
@@ -72,6 +75,20 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
     if (filePreview) URL.revokeObjectURL(filePreview);
     setFile(nextFile);
     setFilePreview(nextFile ? URL.createObjectURL(nextFile) : null);
+  };
+
+  const handleCancelTask = async () => {
+    setCancelling(true);
+    const res = await cancelTaskAction(task.id, cancelReason);
+    setCancelling(false);
+    setCancelModalOpen(false);
+    if (!res.success) {
+      toast.error(res.error || "Could not cancel task");
+      return;
+    }
+    toast.success("Task cancelled and moved to Rejected Tasks.");
+    router.push("/rejected");
+    router.refresh();
   };
 
   const handleConfirmStart = async () => {
@@ -239,14 +256,26 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                     All slots for this task are full.
                   </p>
                 ) : (
-                  <Button
-                    variant="cta"
-                    size="lg"
-                    className="w-full"
-                    onClick={() => setConfirmStep(1)}
-                  >
-                    Start Task
-                  </Button>
+                  <div className="space-y-2.5">
+                    <Button
+                      variant="cta"
+                      size="lg"
+                      className="w-full"
+                      onClick={() => setConfirmStep(1)}
+                    >
+                      Start Task
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="lg"
+                      className="w-full"
+                      onClick={() => setCancelModalOpen(true)}
+                    >
+                      <XCircle aria-hidden="true" />
+                      Cancel Task
+                    </Button>
+                  </div>
                 )}
               </div>
             )}
@@ -373,6 +402,18 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
                   <Upload aria-hidden="true" />
                   Submit for review
                 </Button>
+
+                {submission.status === "in_progress" && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="w-full"
+                    onClick={() => setCancelModalOpen(true)}
+                  >
+                    <XCircle aria-hidden="true" />
+                    Cancel Task
+                  </Button>
+                )}
               </form>
             )}
           </Card>
@@ -464,6 +505,41 @@ export function TaskDetailClient({ task, submission }: TaskDetailProps) {
             </Button>
             <Button variant="cta" isLoading={submitting} onClick={handleSubmitProof}>
               Yes, submit task
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Task Confirmation Popup */}
+      <Dialog open={cancelModalOpen} onOpenChange={setCancelModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel this task?</DialogTitle>
+            <DialogDescription>
+              This task will be moved to your Rejected Tasks list and the admin will be notified.
+              You can resubmit it later before the deadline.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="cancel-reason">Reason (optional)</Label>
+            <Textarea
+              id="cancel-reason"
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="e.g. Unable to complete this task right now..."
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setCancelModalOpen(false)}>
+              Keep task
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={cancelling}
+              onClick={handleCancelTask}
+            >
+              <XCircle aria-hidden="true" />
+              Yes, cancel task
             </Button>
           </DialogFooter>
         </DialogContent>

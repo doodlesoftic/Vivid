@@ -58,5 +58,34 @@ export async function submitProofAction(input: {
   revalidatePath("/rejected");
   revalidatePath("/admin");
   revalidatePath("/admin/completions");
+  revalidatePath("/admin/notifications");
+  return { success: true, submissionId: data?.id };
+}
+
+export async function cancelTaskAction(
+  taskId: string,
+  reason = ""
+): Promise<TaskActionResult> {
+  const user = await getSessionUser();
+  if (!user || user.role !== "user" || user.status !== "approved") {
+    return { success: false, error: "Only approved users can cancel tasks." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("cancel_task", {
+    p_task_id: taskId,
+    p_reason: reason,
+  });
+
+  if (error) {
+    return { success: false, error: error.message || "Could not cancel task." };
+  }
+
+  revalidatePath("/tasks");
+  revalidatePath(`/tasks/${taskId}`);
+  revalidatePath("/rejected");
+  revalidatePath("/admin");
+  revalidatePath("/admin/completions");
+  revalidatePath("/admin/notifications");
   return { success: true, submissionId: data?.id };
 }
