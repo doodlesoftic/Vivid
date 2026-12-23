@@ -8,11 +8,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         neutral: "bg-linen-subtle text-ink",
-        primary: "bg-aegean-tint text-aegean-dark font-semibold",
+        primary: "bg-attention-bg text-attention-text border border-attention-text/25 font-semibold",
         solidPrimary: "bg-aegean text-white font-bold",
         accent: "bg-scarlet text-white font-bold",
-        error: "bg-ink text-white",
-        success: "bg-aegean-tint text-aegean-dark border border-aegean/35 font-semibold",
+        error: "bg-error-tint text-error-text border border-error-text/25 font-semibold",
+        success: "bg-success-tint text-success border border-success/25 font-semibold",
       },
     },
     defaultVariants: {

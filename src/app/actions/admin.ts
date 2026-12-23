@@ -72,9 +72,45 @@ export async function bulkApproveUsersAction(userIds: string[]): Promise<AdminAc
 
   if (error) return { success: false, error: error.message };
 
+  const label = userIds.length === 1 ? "user" : "users";
   await supabase.from("activity_logs").insert({
     admin_id: admin.id,
-    action: `Bulk approved ${userIds.length} user(s)`,
+    action: `Bulk approved ${userIds.length} ${label}`,
+    target_type: "user",
+    target_id: "bulk",
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/users");
+  return { success: true };
+}
+
+export async function bulkBlockUsersAction(input: {
+  userIds: string[];
+  reason: string;
+}): Promise<AdminActionResult> {
+  const admin = await ensureAdmin();
+  if (!admin) return { success: false, error: "Admin access required." };
+  if (input.userIds.length === 0) return { success: false, error: "No users selected." };
+
+  const parsed = reasonSchema.safeParse({ reason: input.reason || "" });
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Reason is required." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ status: "blocked", status_reason: parsed.data.reason })
+    .in("id", input.userIds)
+    .eq("role", "user");
+
+  if (error) return { success: false, error: error.message };
+
+  const label = input.userIds.length === 1 ? "user" : "users";
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
+    action: `Bulk blocked ${input.userIds.length} ${label}`,
     target_type: "user",
     target_id: "bulk",
   });

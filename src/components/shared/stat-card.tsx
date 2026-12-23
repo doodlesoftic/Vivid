@@ -26,17 +26,17 @@ export function StatCard({
   const content = (
     <Card
       className={cn(
-        "vivid-card-interactive flex h-full flex-col gap-3 p-6",
-        href && "cursor-pointer",
+        "flex h-full flex-col gap-2 p-5 transition-colors duration-150",
+        href && "cursor-pointer hover:border-aegean hover:bg-surface",
         tone === "primary" && "border-aegean bg-aegean text-white",
-        tone === "accent" && "border-scarlet bg-lime-tint/70 text-ink",
+        tone === "accent" && "border-attention-text/30 bg-attention-bg text-ink",
         className
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <span
           className={cn(
-            "text-[14px] font-semibold",
+            "text-[13px] font-medium",
             tone === "primary" ? "text-white/90" : "text-muted-text"
           )}
         >
@@ -46,24 +46,29 @@ export function StatCard({
           <span
             aria-hidden="true"
             className={cn(
-              "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
-              tone === "primary" && "bg-white/20 text-white",
-              tone === "accent" && "bg-scarlet text-white",
-              tone === "success" && "bg-aegean-tint text-aegean-dark",
-              tone === "default" && "bg-aegean-tint text-aegean-dark"
+              "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]",
+              tone === "primary" && "bg-white/15 text-white",
+              tone === "accent" && "bg-attention-text/15 text-attention-text",
+              tone === "success" && "bg-success-tint text-success",
+              tone === "default" && "bg-aegean-tint text-aegean"
             )}
           >
             {icon}
           </span>
         )}
       </div>
-      <p className={cn("type-stat", tone === "primary" ? "text-white" : "text-ink")}>
+      <p
+        className={cn(
+          "text-[32px] font-bold leading-none tracking-[-0.025em] tabular-nums",
+          tone === "primary" ? "text-white" : "text-ink"
+        )}
+      >
         {formatted}
       </p>
       {helperText && (
         <p
           className={cn(
-            "text-[13px]",
+            "mt-0.5 text-[13px] leading-snug",
             tone === "primary" ? "text-white/85" : "text-muted-text"
           )}
         >
@@ -77,7 +82,7 @@ export function StatCard({
     return (
       <Link
         href={href}
-        className="block rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aegean"
+        className="block rounded-[12px] focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean focus-visible:ring-offset-2"
       >
         {content}
       </Link>

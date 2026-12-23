@@ -24,7 +24,7 @@ export default async function AdminNotificationsPage() {
   return (
     <NotificationsList
       items={items}
-      description="Live alerts for new user signups, started tasks, submitted proofs, and cancellations."
+      description="Notifications for new user signups, started tasks, submitted proofs, and cancellations."
     />
   );
 }

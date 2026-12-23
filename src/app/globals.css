@@ -1,55 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Vivid Brand Palette: Teal + Orange + Soft Aqua & Peach on White */
-  --aegean: #3c9a9e;
-  --aegean-hover: #328387;
-  --aegean-dark: #1f6a6e;
-  --aegean-tint: #c0dedf;
-  --aegean-tint-soft: #eaf4f4;
+  /* Core Vivid Design System: Teal + Action Orange on cool off-white */
+  --aegean: #2f7378;
+  --aegean-hover: #255d61;
+  --aegean-dark: #245b5f;
+  --aegean-tint: #cfe2e3;
+  --aegean-tint-soft: #ebf3f3;
 
-  --scarlet: #f4790d;
-  --scarlet-hover: #fe8e17;
+  --scarlet: #b85208;
+  --scarlet-hover: #9a4406;
   --lime-tint: #f4be6b;
-  --orange-soft: #fff2e0;
-  --orange-dark: #a64a00;
+  --orange-soft: #fff4e0;
+  --orange-dark: #8a5a00;
 
-  --linen: #ffffff;
-  --linen-subtle: #f3f7f7;
+  --linen: #f6f8f8;
+  --linen-subtle: #edf2f2;
   --surface: #ffffff;
-  --ink: #142326;
-  --muted-text: #4d6266;
+  --ink: #152022;
+  --muted-text: #52656a;
 
   /* Semantic feedback */
-  --success: #1f6a6e;
-  --success-tint: #eaf4f4;
-  --error-tint: #fff2e0;
-  --border-subtle: #d4e3e4;
+  --success: #1e7a4c;
+  --success-tint: #e8f5ee;
+  --attention-bg: #fff4e0;
+  --attention-text: #8a5a00;
+  --error-text: #b42318;
+  --error-tint: #fef3f2;
+  --border-subtle: #dce5e5;
 
   /* Semantic tokens */
-  --background: #ffffff;
+  --background: #f6f8f8;
   --foreground: var(--ink);
   --card: var(--surface);
   --card-foreground: var(--ink);
   --primary: var(--aegean);
-  --primary-foreground: var(--ink);
+  --primary-foreground: #ffffff;
   --accent: var(--scarlet);
-  --accent-foreground: var(--ink);
-  --destructive: var(--ink);
-  --destructive-foreground: var(--surface);
+  --accent-foreground: #ffffff;
+  --destructive: var(--error-text);
+  --destructive-foreground: #ffffff;
   --muted: var(--linen-subtle);
   --muted-foreground: var(--muted-text);
   --border: var(--border-subtle);
   --ring: var(--aegean);
 
   /* Radii */
-  --radius-card: 20px;
-  --radius-control: 12px;
+  --radius-card: 12px;
+  --radius-control: 10px;
   --radius-pill: 9999px;
 
-  /* Soft layered shadows */
-  --shadow-soft: 0 2px 10px rgba(20, 35, 38, 0.055), 0 1px 2px rgba(20, 35, 38, 0.03);
-  --shadow-lifted: 0 14px 34px rgba(60, 154, 158, 0.16), 0 4px 12px rgba(20, 35, 38, 0.06);
+  /* Subtle flat shadows */
+  --shadow-soft: 0 1px 2px rgba(21, 32, 34, 0.04);
+  --shadow-lifted: 0 4px 12px rgba(47, 115, 120, 0.12);
 
   /* Layout */
   --sidebar-width: 264px;
@@ -73,6 +76,9 @@
   --color-muted-text: var(--muted-text);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);
+  --color-attention-bg: var(--attention-bg);
+  --color-attention-text: var(--attention-text);
+  --color-error-text: var(--error-text);
   --color-error-tint: var(--error-tint);
   --color-border-subtle: var(--border-subtle);
 

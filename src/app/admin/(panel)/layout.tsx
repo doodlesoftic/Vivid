@@ -21,7 +21,7 @@ export default async function AdminPanelLayout({
   return (
     <PortalLogoutShell
       items={ADMIN_NAV_ITEMS}
-      portalLabel="Admin Portal"
+      portalLabel="Admin portal"
       userName={admin.fullName}
       userMeta={admin.email}
       unreadCount={unreadCount || 0}

@@ -1,26 +1,72 @@
-import { UsersManager } from "@/components/admin/users-manager";
-import type { PublicProfile } from "@/lib/auth";
-import type { AccountStatus, UserRole } from "@/lib/constants";
+import {
+  UsersManager,
+  type AdminUserSubmission,
+  type AdminUserTransaction,
+} from "@/components/admin/users-manager";
+import { requireAdminUser, type PublicProfile } from "@/lib/auth";
+import type { AccountStatus, SubmissionStatus, UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminUsersPage() {
+  await requireAdminUser();
   const supabase = await createClient();
 
-  const [{ data: profiles }, { data: txns }] = await Promise.all([
+  const [profilesRes, txnsRes, subsRes, tasksRes] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, full_name, phone, email, role, status, status_reason, created_at")
       .eq("role", "user")
       .order("created_at", { ascending: false }),
-    supabase.from("wallet_transactions").select("user_id, amount"),
+    supabase
+      .from("wallet_transactions")
+      .select("id, user_id, amount, type, note, created_at")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("task_submissions")
+      .select("id, task_id, user_id, status, reject_reason, started_at, submitted_at, reviewed_at")
+      .order("started_at", { ascending: false }),
+    supabase.from("tasks").select("id, title, coin_reward"),
   ]);
 
-  const balanceMap = new Map<string, number>();
-  for (const txn of txns ?? []) {
-    balanceMap.set(txn.user_id, (balanceMap.get(txn.user_id) || 0) + Number(txn.amount || 0));
-  }
+  const initialError =
+    profilesRes.error?.message ||
+    txnsRes.error?.message ||
+    subsRes.error?.message ||
+    tasksRes.error?.message ||
+    null;
 
-  const users: PublicProfile[] = (profiles ?? []).map((p) => ({
+  const balanceMap = new Map<string, number>();
+  const txns: AdminUserTransaction[] = (txnsRes.data ?? []).map((t) => {
+    const amount = Number(t.amount || 0);
+    balanceMap.set(t.user_id, (balanceMap.get(t.user_id) || 0) + amount);
+    return {
+      id: t.id,
+      userId: t.user_id,
+      amount,
+      type: t.type,
+      note: t.note,
+      createdAt: t.created_at,
+    };
+  });
+
+  const taskMap = new Map((tasksRes.data ?? []).map((t) => [t.id, t]));
+
+  const submissions: AdminUserSubmission[] = (subsRes.data ?? []).map((s) => {
+    const task = taskMap.get(s.task_id);
+    return {
+      id: s.id,
+      userId: s.user_id,
+      taskTitle: task?.title || "Task",
+      coinReward: Number(task?.coin_reward || 0),
+      status: s.status as SubmissionStatus,
+      rejectReason: s.reject_reason,
+      startedAt: s.started_at,
+      submittedAt: s.submitted_at,
+      reviewedAt: s.reviewed_at,
+    };
+  });
+
+  const users: PublicProfile[] = (profilesRes.data ?? []).map((p) => ({
     id: p.id,
     fullName: p.full_name,
     phone: p.phone,
@@ -32,5 +78,12 @@ export default async function AdminUsersPage() {
     balance: balanceMap.get(p.id) || 0,
   }));
 
-  return <UsersManager users={users} />;
+  return (
+    <UsersManager
+      initialUsers={users}
+      initialTransactions={txns}
+      initialSubmissions={submissions}
+      initialError={initialError}
+    />
+  );
 }
