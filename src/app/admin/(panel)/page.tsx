@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Coins, FileCheck, ListTodo, Users } from "lucide-react";
 import { CompletionsChart } from "@/components/admin/completions-chart";
-import { GoogleReviewSetting } from "@/components/admin/google-review-setting";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
@@ -11,19 +10,13 @@ import { createClient } from "@/lib/supabase/server";
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
 
-  const [
-    { data: usersData },
-    { data: tasksData },
-    { data: subsData },
-    { data: txnsData },
-    { data: reviewSetting },
-  ] = await Promise.all([
-    supabase.from("profiles").select("id, status").eq("role", "user"),
-    supabase.from("tasks").select("id, status"),
-    supabase.from("task_submissions").select("id, status, reviewed_at"),
-    supabase.from("wallet_transactions").select("amount").gt("amount", 0),
-    supabase.from("app_settings").select("value").eq("key", "google_review_url").maybeSingle(),
-  ]);
+  const [{ data: usersData }, { data: tasksData }, { data: subsData }, { data: txnsData }] =
+    await Promise.all([
+      supabase.from("profiles").select("id, status").eq("role", "user"),
+      supabase.from("tasks").select("id, status"),
+      supabase.from("task_submissions").select("id, status, reviewed_at"),
+      supabase.from("wallet_transactions").select("amount").gt("amount", 0),
+    ]);
 
   const users = usersData ?? [];
   const pendingUsers = users.filter((u) => u.status === "pending");
@@ -164,8 +157,6 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-
-      <GoogleReviewSetting initialUrl={reviewSetting?.value || ""} />
     </div>
   );
 }
