@@ -2,12 +2,24 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, Coins, Copy, Eye, EyeOff, ImagePlus, Plus } from "lucide-react";
+import {
+  Archive,
+  Coins,
+  Copy,
+  Eye,
+  EyeOff,
+  ImagePlus,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   createTaskAction,
+  deleteTaskAction,
   duplicateTaskAction,
   toggleTaskStatusAction,
+  updateTaskAction,
 } from "@/app/actions/admin";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -37,6 +49,8 @@ export interface AdminTaskItem extends TaskRecord {
 export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
   const router = useRouter();
   const [showCreate, setShowCreate] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminTaskItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imagePath, setImagePath] = useState("");
@@ -82,29 +96,93 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
     }
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusyId("create");
-    const res = await createTaskAction({
-      ...form,
-      imagePath,
-      taskUrl: form.taskUrl === "https://" ? "" : form.taskUrl,
-    });
-    setBusyId(null);
-    if (!res.success) {
-      toast.error(res.error || "Could not create task");
-      return;
-    }
-    toast.success("Task created");
-    setShowCreate(false);
+  const openCreateModal = () => {
+    const start = new Date();
+    const end = new Date(start.getTime() + 30 * 86400000);
+    setEditingTaskId(null);
     setImagePath("");
     setForm({
-      ...form,
       title: "",
       shortDescription: "",
       instructions: "",
+      category: "Feedback",
       taskUrl: "https://",
+      coinReward: 25,
+      proofType: "screenshot",
+      startsAt: start.toISOString().slice(0, 10),
+      endsAt: end.toISOString().slice(0, 10),
+      maxCompletions: 100,
+      difficulty: "easy",
+      estMinutes: 5,
+      isFeatured: false,
+      status: "published",
     });
+    setShowCreate(true);
+  };
+
+  const openEditModal = (task: AdminTaskItem) => {
+    setEditingTaskId(task.id);
+    setImagePath(task.imagePath || "");
+    setForm({
+      title: task.title,
+      shortDescription: task.shortDescription,
+      instructions: task.instructions.join("\n"),
+      category: task.categoryName,
+      taskUrl: task.taskUrl || "https://",
+      coinReward: task.coinReward,
+      proofType: task.proofType,
+      startsAt: task.startsAt.slice(0, 10),
+      endsAt: task.endsAt.slice(0, 10),
+      maxCompletions: task.maxCompletions,
+      difficulty: task.difficulty,
+      estMinutes: task.estMinutes,
+      isFeatured: task.isFeatured,
+      status:
+        task.status === "archived"
+          ? "unpublished"
+          : (task.status as "draft" | "published" | "unpublished"),
+    });
+    setShowCreate(true);
+  };
+
+  const handleCreateOrUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusyId(editingTaskId || "create");
+    const payload = {
+      ...form,
+      imagePath,
+      taskUrl: form.taskUrl === "https://" ? "" : form.taskUrl,
+    };
+    const res = editingTaskId
+      ? await updateTaskAction(editingTaskId, payload)
+      : await createTaskAction(payload);
+    setBusyId(null);
+    if (!res.success) {
+      toast.error(res.error || "Could not save task");
+      return;
+    }
+    toast.success(editingTaskId ? "Task updated" : "Task created");
+    setShowCreate(false);
+    setEditingTaskId(null);
+    setImagePath("");
+    router.refresh();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setBusyId(deleteTarget.id);
+    const res = await deleteTaskAction(deleteTarget.id);
+    setBusyId(null);
+    setDeleteTarget(null);
+    if (!res.success) {
+      toast.error(res.error || "Could not delete task");
+      return;
+    }
+    if (res.archivedInstead) {
+      toast.info("Task has submissions, so it was archived instead of deleted.");
+    } else {
+      toast.success("Task deleted");
+    }
     router.refresh();
   };
 
@@ -141,7 +219,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
         title="Tasks"
         description="Add new tasks, publish or unpublish assignments, and track completion slots."
         actions={
-          <Button variant="cta" onClick={() => setShowCreate(true)}>
+          <Button variant="cta" onClick={openCreateModal}>
             <Plus aria-hidden="true" />
             Add task
           </Button>
@@ -153,7 +231,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
           title="No tasks yet"
           description="Create your first task so approved users can start earning coins."
           action={
-            <Button variant="cta" onClick={() => setShowCreate(true)}>
+            <Button variant="cta" onClick={openCreateModal}>
               <Plus aria-hidden="true" />
               Add task
             </Button>
@@ -193,10 +271,18 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
               </div>
 
               <div className="mt-5 flex flex-wrap gap-2 border-t border-border-subtle pt-4">
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => openEditModal(task)}
+                >
+                  <Pencil aria-hidden="true" />
+                  Edit
+                </Button>
                 {task.status !== "published" && task.status !== "archived" && (
                   <Button
                     size="sm"
-                    variant="primary"
+                    variant="secondary"
                     isLoading={busyId === task.id}
                     onClick={() => handleStatus(task.id, "published")}
                   >
@@ -227,7 +313,7 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
                 {task.status !== "archived" && (
                   <Button
                     size="sm"
-                    variant="destructive"
+                    variant="secondary"
                     isLoading={busyId === task.id}
                     onClick={() => handleStatus(task.id, "archived")}
                   >
@@ -235,23 +321,34 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
                     Archive
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  isLoading={busyId === task.id}
+                  onClick={() => setDeleteTarget(task)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Delete
+                </Button>
               </div>
             </Card>
           ))}
         </div>
       )}
 
-      {/* Add Task Modal with Live Preview */}
+      {/* Add / Edit Task Modal with Live Preview */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add new task</DialogTitle>
+            <DialogTitle>{editingTaskId ? "Edit task" : "Add new task"}</DialogTitle>
             <DialogDescription>
-              Fill in the task details. Published tasks appear immediately for approved users.
+              {editingTaskId
+                ? "Update task details, reward, deadline, or image."
+                : "Fill in the task details. Published tasks appear immediately for approved users."}
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreate} className="grid gap-6 md:grid-cols-12">
+          <form onSubmit={handleCreateOrUpdate} className="grid gap-6 md:grid-cols-12">
             <div className="space-y-3.5 md:col-span-7">
               <div className="space-y-1.5">
                 <Label htmlFor="task-title">Task title</Label>
@@ -461,11 +558,38 @@ export function TasksManager({ tasks }: { tasks: AdminTaskItem[] }) {
               <Button type="button" variant="secondary" onClick={() => setShowCreate(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="cta" isLoading={busyId === "create"}>
-                Save task
+              <Button type="submit" variant="cta" isLoading={busyId === (editingTaskId || "create")}>
+                {editingTaskId ? "Save changes" : "Save task"}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete task?</DialogTitle>
+            <DialogDescription>
+              {deleteTarget && deleteTarget.submissionCount > 0
+                ? `"${deleteTarget.title}" already has ${deleteTarget.submissionCount} submission(s), so it will be safely archived to protect wallet history.`
+                : `Are you sure you want to permanently delete "${deleteTarget?.title}"? This action cannot be undone.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={!!busyId}
+              onClick={handleConfirmDelete}
+            >
+              <Trash2 aria-hidden="true" />
+              {deleteTarget && deleteTarget.submissionCount > 0 ? "Archive task" : "Delete task"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

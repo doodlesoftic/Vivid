@@ -308,6 +308,135 @@ export async function duplicateTaskAction(taskId: string): Promise<AdminActionRe
   return { success: true };
 }
 
+export async function updateTaskAction(
+  taskId: string,
+  rawInput: unknown
+): Promise<AdminActionResult> {
+  const admin = await ensureAdmin();
+  if (!admin) return { success: false, error: "Admin access required." };
+
+  const parsed = taskFormSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Check task fields." };
+  }
+
+  const data = parsed.data;
+  if (new Date(data.endsAt).getTime() <= new Date(data.startsAt).getTime()) {
+    return { success: false, error: "Deadline must be after the start date." };
+  }
+
+  const supabase = await createClient();
+
+  let { data: category } = await supabase
+    .from("categories")
+    .select("id, name")
+    .ilike("name", data.category)
+    .maybeSingle();
+
+  if (!category) {
+    const { data: createdCat, error: catError } = await supabase
+      .from("categories")
+      .insert({ name: data.category, is_active: true })
+      .select("id, name")
+      .single();
+    if (catError || !createdCat) {
+      return { success: false, error: catError?.message || "Could not create category." };
+    }
+    category = createdCat;
+  }
+
+  const instructions = data.instructions
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const { error } = await supabase
+    .from("tasks")
+    .update({
+      title: data.title,
+      image_path: data.imagePath || categoryImageFallback(category.name),
+      short_description: data.shortDescription,
+      instructions,
+      category_id: category.id,
+      task_url: data.taskUrl || "",
+      coin_reward: data.coinReward,
+      proof_type: data.proofType,
+      starts_at: new Date(data.startsAt).toISOString(),
+      ends_at: new Date(data.endsAt).toISOString(),
+      max_completions: data.maxCompletions,
+      difficulty: data.difficulty,
+      est_minutes: data.estMinutes,
+      is_featured: data.isFeatured,
+      status: data.status,
+    })
+    .eq("id", taskId);
+
+  if (error) return { success: false, error: error.message };
+
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
+    action: `Updated task "${data.title}"`,
+    target_type: "task",
+    target_id: taskId,
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/tasks");
+  revalidatePath("/tasks");
+  revalidatePath(`/tasks/${taskId}`);
+  return { success: true };
+}
+
+export async function deleteTaskAction(
+  taskId: string
+): Promise<AdminActionResult & { archivedInstead?: boolean }> {
+  const admin = await ensureAdmin();
+  if (!admin) return { success: false, error: "Admin access required." };
+
+  const supabase = await createClient();
+
+  const { count } = await supabase
+    .from("task_submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("task_id", taskId);
+
+  if ((count || 0) > 0) {
+    const { error: archError } = await supabase
+      .from("tasks")
+      .update({ status: "archived" })
+      .eq("id", taskId);
+
+    if (archError) return { success: false, error: archError.message };
+
+    await supabase.from("activity_logs").insert({
+      admin_id: admin.id,
+      action: "Archived task on delete (has submissions)",
+      target_type: "task",
+      target_id: taskId,
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/tasks");
+    revalidatePath("/tasks");
+    return { success: true, archivedInstead: true };
+  }
+
+  const { error } = await supabase.from("tasks").delete().eq("id", taskId);
+  if (error) return { success: false, error: error.message };
+
+  await supabase.from("activity_logs").insert({
+    admin_id: admin.id,
+    action: "Deleted task",
+    target_type: "task",
+    target_id: taskId,
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/tasks");
+  revalidatePath("/tasks");
+  return { success: true };
+}
+
 export async function approveSubmissionAction(
   submissionId: string
 ): Promise<AdminActionResult> {
