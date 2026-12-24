@@ -425,9 +425,9 @@ export function WalletView({
           <Card className="flex flex-col justify-between p-4 sm:p-5">
             <div className="flex items-center justify-between text-muted-text">
               <span className="text-[12px] font-medium">Earned this month</span>
-              <TrendingUp className="h-4 w-4 text-success-text" aria-hidden="true" />
+              <TrendingUp className="h-4 w-4 text-success" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-[22px] font-bold tabular-nums text-success-text sm:text-[26px]">
+            <p className="mt-2 text-[22px] font-bold tabular-nums text-success sm:text-[26px]">
               +{formatCoins(earnedThisMonth)}
             </p>
             <p className="mt-0.5 text-[11px] text-muted-text">Verified credits</p>
@@ -439,7 +439,7 @@ export function WalletView({
           >
             <div className="flex items-center justify-between text-muted-text">
               <span className="text-[12px] font-medium group-hover:text-aegean">In review</span>
-              <FileClock className="h-4 w-4 text-warning-text" aria-hidden="true" />
+              <FileClock className="h-4 w-4 text-attention-text" aria-hidden="true" />
             </div>
             <p className="mt-2 text-[22px] font-bold tabular-nums text-ink sm:text-[26px]">
               {formatCoins(coinsInReview)}
@@ -465,7 +465,7 @@ export function WalletView({
           <Card className="flex flex-col justify-between p-4 sm:p-5">
             <div className="flex items-center justify-between text-muted-text">
               <span className="text-[12px] font-medium">Total paid</span>
-              <CheckCircle2 className="h-4 w-4 text-success-text" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
             </div>
             <p className="mt-2 text-[22px] font-bold tabular-nums text-ink sm:text-[26px]">
               {formatCoins(totalPaid)}
@@ -485,7 +485,7 @@ export function WalletView({
         {!editingUpi && savedUpi ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-success-tint text-success-text">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-success-tint text-success">
                 <Wallet className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -735,7 +735,7 @@ export function WalletView({
                                     step.done
                                       ? w.status === "rejected" && step.label === "Refunded"
                                         ? "text-error-text"
-                                        : "text-success-text"
+                                        : "text-success"
                                       : "text-muted-text"
                                   )}
                                 >
@@ -828,7 +828,7 @@ export function WalletView({
                     <span
                       className={cn(
                         "text-[14px] font-bold tabular-nums",
-                        txn.amount >= 0 ? "text-success-text" : "text-error-text"
+                        txn.amount >= 0 ? "text-success" : "text-error-text"
                       )}
                     >
                       {txn.amount >= 0 ? `+${formatCoins(txn.amount)}` : formatCoins(txn.amount)}
@@ -1048,7 +1048,7 @@ export function WalletView({
 
             {withdrawStep === "success" && (
               <div className="space-y-4 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success-tint text-success-text">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success-tint text-success">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <p className="text-[14px] text-ink">

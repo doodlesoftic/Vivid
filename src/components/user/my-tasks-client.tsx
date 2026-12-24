@@ -333,19 +333,19 @@ export function MyTasksClient({
           <div className="rounded-[12px] border border-border-subtle bg-surface px-3 py-2.5 sm:px-4">
             <p className="text-[11px] font-medium text-muted-text">Total earned</p>
             <p className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-ink sm:text-[18px]">
-              <Coins className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+              <Coins className="h-3.5 w-3.5 text-scarlet" aria-hidden="true" />
               {formatCoins(totalCoinsEarned)}
             </p>
           </div>
           <div className="rounded-[12px] border border-border-subtle bg-surface px-3 py-2.5 sm:px-4">
             <p className="text-[11px] font-medium text-muted-text">This month</p>
-            <p className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-success-text sm:text-[18px]">
+            <p className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-success sm:text-[18px]">
               +{formatCoins(earnedThisMonth)}
             </p>
           </div>
           <div className="rounded-[12px] border border-border-subtle bg-surface px-3 py-2.5 sm:px-4">
             <p className="text-[11px] font-medium text-muted-text">Pending review</p>
-            <p className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-warning-text sm:text-[18px]">
+            <p className="mt-0.5 flex items-center gap-1 text-[16px] font-bold tabular-nums text-attention-text sm:text-[18px]">
               {formatCoins(pendingCoins)}
             </p>
           </div>
@@ -635,12 +635,12 @@ export function MyTasksClient({
                                 className={cn(
                                   "inline-flex items-center justify-end gap-1 text-[14px] font-bold tabular-nums",
                                   item.status === "completed"
-                                    ? "text-success-text"
+                                    ? "text-success"
                                     : item.status === "under_review"
-                                      ? "text-warning-text"
+                                      ? "text-attention-text"
                                       : item.status === "rejected"
                                         ? "text-muted-text line-through"
-                                        : "text-terracotta"
+                                        : "text-scarlet"
                                 )}
                               >
                                 <Coins className="h-3.5 w-3.5" aria-hidden="true" />
@@ -817,7 +817,7 @@ function TaskDetailsDrawerBody({
                       step.done
                         ? item.status === "rejected" && step.label === "Reviewed"
                           ? "bg-error-text text-white"
-                          : "bg-success-text text-white"
+                          : "bg-success text-white"
                         : "border border-border-subtle bg-background text-muted-text"
                     )}
                   >
@@ -834,7 +834,7 @@ function TaskDetailsDrawerBody({
                   {idx < steps.length - 1 && (
                     <span
                       aria-hidden="true"
-                      className={cn("h-0.5 flex-1", step.done ? "bg-success-text/40" : "bg-border-subtle")}
+                      className={cn("h-0.5 flex-1", step.done ? "bg-success/40" : "bg-border-subtle")}
                     />
                   )}
                 </div>
@@ -951,7 +951,7 @@ function TaskDetailsDrawerBody({
             <Clock className="h-4 w-4" aria-hidden="true" />
             <span>{formatDateTime(item.activityDate)}</span>
           </div>
-          <span className="inline-flex items-center gap-1 text-[15px] font-bold tabular-nums text-terracotta">
+          <span className="inline-flex items-center gap-1 text-[15px] font-bold tabular-nums text-scarlet">
             <Coins className="h-4 w-4" aria-hidden="true" />
             {item.status === "completed" ? "+" : ""}
             {formatCoins(item.coins)} coins

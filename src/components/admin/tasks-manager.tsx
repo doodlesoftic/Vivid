@@ -290,7 +290,7 @@ export function TasksManager({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-[12px] border border-border-subtle bg-surface px-4 py-3">
           <p className="text-[11px] font-medium text-muted-text">Published</p>
-          <p className="mt-0.5 text-[20px] font-bold tabular-nums text-success-text">
+          <p className="mt-0.5 text-[20px] font-bold tabular-nums text-success">
             {stats.published}
           </p>
         </div>
@@ -300,7 +300,7 @@ export function TasksManager({
         </div>
         <div className="rounded-[12px] border border-border-subtle bg-surface px-4 py-3">
           <p className="text-[11px] font-medium text-muted-text">Ending soon</p>
-          <p className="mt-0.5 text-[20px] font-bold tabular-nums text-warning-text">
+          <p className="mt-0.5 text-[20px] font-bold tabular-nums text-attention-text">
             {stats.endingSoon}
           </p>
         </div>
@@ -681,7 +681,7 @@ export function TasksManager({
                         <td className="px-3 py-3">
                           <TaskStatusBadge status={task.status} />
                         </td>
-                        <td className="px-3 py-3 text-right font-bold tabular-nums text-terracotta">
+                        <td className="px-3 py-3 text-right font-bold tabular-nums text-scarlet">
                           {formatCoins(task.coinReward)}
                         </td>
                         <td className="px-3 py-3">
@@ -699,7 +699,7 @@ export function TasksManager({
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums">
                           {task.pendingCount > 0 ? (
-                            <span className="font-semibold text-warning-text">
+                            <span className="font-semibold text-attention-text">
                               {task.pendingCount}
                             </span>
                           ) : (
@@ -710,7 +710,7 @@ export function TasksManager({
                           <span
                             className={cn(
                               "text-[13px]",
-                              endingSoon ? "font-semibold text-warning-text" : "text-muted-text"
+                              endingSoon ? "font-semibold text-attention-text" : "text-muted-text"
                             )}
                           >
                             {formatDate(task.endsAt)}
@@ -757,7 +757,7 @@ export function TasksManager({
                     <p className="truncate text-[14px] font-semibold text-ink">{task.title}</p>
                     <div className="flex flex-wrap items-center gap-2 text-[12px]">
                       <TaskStatusBadge status={task.status} />
-                      <span className="font-bold text-terracotta">
+                      <span className="font-bold text-scarlet">
                         {formatCoins(task.coinReward)} coins
                       </span>
                       <span className="text-muted-text">
@@ -830,7 +830,7 @@ export function TasksManager({
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="rounded-[10px] border border-border-subtle bg-background p-3">
                       <p className="text-[11px] text-muted-text">Reward</p>
-                      <p className="text-[16px] font-bold text-terracotta">
+                      <p className="text-[16px] font-bold text-scarlet">
                         {formatCoins(drawerTask.coinReward)} coins
                       </p>
                     </div>
@@ -842,7 +842,7 @@ export function TasksManager({
                     </div>
                   </div>
                   {drawerTask.completedByNames.length > 0 && (
-                    <div className="flex items-center gap-1.5 rounded-[8px] border border-success/25 bg-success-tint px-3 py-2 text-[12px] text-success-text">
+                    <div className="flex items-center gap-1.5 rounded-[8px] border border-success/25 bg-success-tint px-3 py-2 text-[12px] text-success">
                       <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Completed by {drawerTask.completedByNames.join(", ")}</span>
                     </div>
@@ -947,14 +947,14 @@ function SlotProgressBar({
     <div className="flex h-2 w-full overflow-hidden rounded-full bg-border-subtle/70">
       {approvedPct > 0 && (
         <div
-          className="h-full bg-success-text"
+          className="h-full bg-success"
           style={{ width: `${approvedPct}%` }}
           title={`${approved} approved`}
         />
       )}
       {pendingPct > 0 && (
         <div
-          className="h-full bg-warning-text"
+          className="h-full bg-attention-text"
           style={{ width: `${pendingPct}%` }}
           title={`${pending} pending`}
         />

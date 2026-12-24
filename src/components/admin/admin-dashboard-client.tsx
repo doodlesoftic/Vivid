@@ -783,7 +783,7 @@ export function AdminDashboardClient({
           Needs attention
         </h2>
         {attentionItems.length === 0 ? (
-          <Card className="flex items-center gap-2.5 border-success/25 bg-success-tint/50 px-4 py-3 text-[14px] font-medium text-success-text">
+          <Card className="flex items-center gap-2.5 border-success/25 bg-success-tint/50 px-4 py-3 text-[14px] font-medium text-success">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             All caught up — nothing pending right now.
           </Card>
@@ -796,7 +796,7 @@ export function AdminDashboardClient({
                 className={cn(
                   "group flex flex-col justify-between gap-2 rounded-[12px] border p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean",
                   item.tone === "cta"
-                    ? "border-terracotta/30 bg-terracotta/5 hover:border-terracotta"
+                    ? "border-scarlet/30 bg-scarlet/5 hover:border-scarlet"
                     : item.tone === "warning"
                       ? "border-attention-text/30 bg-attention-bg hover:border-attention-text/60"
                       : "border-border-subtle bg-surface hover:border-aegean"
@@ -872,7 +872,7 @@ export function AdminDashboardClient({
         >
           <div className="flex items-center justify-between text-muted-text">
             <span className="text-[12px] font-medium">Approved completions</span>
-            <FileCheck className="h-4 w-4 text-success-text" aria-hidden="true" />
+            <FileCheck className="h-4 w-4 text-success" aria-hidden="true" />
           </div>
           <p className="mt-2 text-[22px] font-bold tabular-nums text-ink">
             {totalApprovedCompletions}
@@ -896,7 +896,7 @@ export function AdminDashboardClient({
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </span>
-            <Coins className="h-4 w-4 text-terracotta" aria-hidden="true" />
+            <Coins className="h-4 w-4 text-scarlet" aria-hidden="true" />
           </div>
           <p className="mt-2 text-[22px] font-bold tabular-nums text-ink">
             {formatCoins(coinsIssued)}
@@ -918,9 +918,9 @@ export function AdminDashboardClient({
         >
           <div className="flex items-center justify-between text-muted-text">
             <span className="text-[12px] font-medium">Coins paid out</span>
-            <Banknote className="h-4 w-4 text-success-text" aria-hidden="true" />
+            <Banknote className="h-4 w-4 text-success" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-[22px] font-bold tabular-nums text-success-text">
+          <p className="mt-2 text-[22px] font-bold tabular-nums text-success">
             {formatCoins(coinsPaidOut)}
           </p>
           {coinsPaidDelta && <p className="mt-0.5 text-[11px] text-muted-text">{coinsPaidDelta}</p>}
@@ -932,7 +932,7 @@ export function AdminDashboardClient({
         >
           <div className="flex items-center justify-between text-muted-text">
             <span className="text-[12px] font-medium">Coins owed</span>
-            <Wallet className="h-4 w-4 text-warning-text" aria-hidden="true" />
+            <Wallet className="h-4 w-4 text-attention-text" aria-hidden="true" />
           </div>
           <p className="mt-2 text-[22px] font-bold tabular-nums text-ink">
             {formatCoins(Math.max(0, coinsOwedToUsers))}
@@ -1036,7 +1036,7 @@ export function AdminDashboardClient({
                             <td className="max-w-[220px] truncate py-3 pr-3 text-muted-text">
                               {t?.title || "Task"}
                             </td>
-                            <td className="py-3 pr-4 text-right font-semibold tabular-nums text-terracotta">
+                            <td className="py-3 pr-4 text-right font-semibold tabular-nums text-scarlet">
                               +{formatCoins(t?.coin_reward || 0)}
                             </td>
                             <td className="whitespace-nowrap py-3 pr-3 text-muted-text">
@@ -1114,11 +1114,11 @@ export function AdminDashboardClient({
                         className={cn(
                           "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
                           ev.kind === "approved"
-                            ? "bg-success-tint text-success-text"
+                            ? "bg-success-tint text-success"
                             : ev.kind === "rejected"
                               ? "bg-error-tint text-error-text"
                               : ev.kind === "withdrawal"
-                                ? "bg-terracotta/10 text-terracotta"
+                                ? "bg-scarlet/10 text-scarlet"
                                 : ev.kind === "signup"
                                   ? "bg-blue-50 text-blue-700"
                                   : "bg-aegean-tint text-aegean"
@@ -1206,7 +1206,7 @@ export function AdminDashboardClient({
                       <p className="truncate font-semibold text-ink">{u.full_name || u.email}</p>
                       <p className="truncate text-[11px] text-muted-text">{u.email}</p>
                     </div>
-                    <span className="shrink-0 font-bold tabular-nums text-terracotta">
+                    <span className="shrink-0 font-bold tabular-nums text-scarlet">
                       {formatCoins(u.earned)} coins
                     </span>
                   </li>
@@ -1257,7 +1257,7 @@ export function AdminDashboardClient({
                       <Clock className="h-4 w-4" aria-hidden="true" />
                       Submitted {formatDateTime(reviewSub.submitted_at || reviewSub.started_at)}
                     </span>
-                    <span className="font-bold text-terracotta">
+                    <span className="font-bold text-scarlet">
                       +{formatCoins(taskMap.get(reviewSub.task_id)?.coin_reward || 0)} coins
                     </span>
                   </div>

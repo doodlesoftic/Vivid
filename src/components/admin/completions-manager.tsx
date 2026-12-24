@@ -339,13 +339,13 @@ export function CompletionsManager({
         <div className="grid grid-cols-3 gap-2.5">
           <div className="rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2">
             <p className="text-[11px] text-muted-text">Pending</p>
-            <p className="text-[17px] font-bold tabular-nums text-warning-text">
+            <p className="text-[17px] font-bold tabular-nums text-attention-text">
               {pendingItems.length}
             </p>
           </div>
           <div className="rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2">
             <p className="text-[11px] text-muted-text">Coins pending</p>
-            <p className="text-[17px] font-bold tabular-nums text-terracotta">
+            <p className="text-[17px] font-bold tabular-nums text-scarlet">
               {formatCoins(pendingCoins)}
             </p>
           </div>
@@ -474,7 +474,7 @@ export function CompletionsManager({
                     <span className="truncate text-[14px] font-semibold text-ink">
                       {item.userName}
                     </span>
-                    <span className="shrink-0 text-[12px] font-bold tabular-nums text-terracotta">
+                    <span className="shrink-0 text-[12px] font-bold tabular-nums text-scarlet">
                       +{formatCoins(item.coinReward)}
                     </span>
                   </div>
@@ -549,7 +549,7 @@ export function CompletionsManager({
                       <p className="truncate text-[12px] text-muted-text">{activeItem.userEmail}</p>
                     </div>
                     <div className="flex items-center gap-3 text-[12px]">
-                      <span className="font-semibold text-success-text">
+                      <span className="font-semibold text-success">
                         {activeItem.userApprovedCount} approved
                       </span>
                       <span className="font-semibold text-error-text">
@@ -573,7 +573,7 @@ export function CompletionsManager({
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1.5 font-medium",
-                                cl.hasText ? "text-success-text" : "text-error-text"
+                                cl.hasText ? "text-success" : "text-error-text"
                               )}
                             >
                               {cl.hasText ? (
@@ -588,7 +588,7 @@ export function CompletionsManager({
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1.5 font-medium",
-                                cl.hasImage ? "text-success-text" : "text-error-text"
+                                cl.hasImage ? "text-success" : "text-error-text"
                               )}
                             >
                               {cl.hasImage ? (
@@ -804,7 +804,7 @@ export function CompletionsManager({
       <Dialog open={confirmMissingOpen} onOpenChange={setConfirmMissingOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-warning-text">
+            <DialogTitle className="flex items-center gap-2 text-attention-text">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               Approve incomplete proof?
             </DialogTitle>

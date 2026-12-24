@@ -11,7 +11,6 @@ import {
   ArrowUpDown,
   Ban,
   CheckCircle2,
-  Coins,
   Copy,
   Download,
   Edit3,
@@ -703,7 +702,7 @@ export function UsersManager({
         </div>
         <div className="rounded-[12px] border border-border-subtle bg-surface px-4 py-3">
           <p className="text-[11px] font-medium text-muted-text">Total coins held</p>
-          <p className="mt-0.5 text-[20px] font-bold tabular-nums text-terracotta">
+          <p className="mt-0.5 text-[20px] font-bold tabular-nums text-scarlet">
             {formatCoins(totalCoinsHeld)}
           </p>
         </div>
@@ -1048,7 +1047,7 @@ export function UsersManager({
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums text-ink">
                           {st.pendingProofs > 0 ? (
-                            <span className="font-semibold text-warning-text">{st.pendingProofs}</span>
+                            <span className="font-semibold text-attention-text">{st.pendingProofs}</span>
                           ) : (
                             <span className="text-muted-text">0</span>
                           )}
@@ -1126,7 +1125,7 @@ export function UsersManager({
                                     setOpenMenuId(null);
                                     void handleUnblockSingle(u);
                                   }}
-                                  className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-[13px] text-success-text hover:bg-success-tint"
+                                  className="flex w-full items-center gap-2 rounded-[7px] px-2.5 py-2 text-[13px] text-success hover:bg-success-tint"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                                   Unblock
@@ -1294,7 +1293,7 @@ export function UsersManager({
                       <div className="grid grid-cols-2 gap-3">
                         <div className="rounded-[10px] border border-border-subtle bg-background p-3">
                           <p className="text-[11px] text-muted-text">Coin balance</p>
-                          <p className="mt-0.5 text-[18px] font-bold tabular-nums text-terracotta">
+                          <p className="mt-0.5 text-[18px] font-bold tabular-nums text-scarlet">
                             {formatCoins(drawerUser.balance)}
                           </p>
                         </div>
@@ -1360,7 +1359,7 @@ export function UsersManager({
                             <span
                               className={cn(
                                 "shrink-0 font-bold tabular-nums",
-                                t.amount >= 0 ? "text-success-text" : "text-error-text"
+                                t.amount >= 0 ? "text-success" : "text-error-text"
                               )}
                             >
                               {t.amount >= 0 ? `+${formatCoins(t.amount)}` : formatCoins(t.amount)}
@@ -1416,7 +1415,7 @@ export function UsersManager({
                 className={cn(
                   "min-h-[38px] rounded-[8px] border text-[13px] font-semibold",
                   walletMode === "add"
-                    ? "border-success bg-success-tint text-success-text"
+                    ? "border-success bg-success-tint text-success"
                     : "border-border-subtle text-muted-text"
                 )}
               >

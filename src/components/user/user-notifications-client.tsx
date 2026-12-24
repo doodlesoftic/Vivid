@@ -222,7 +222,7 @@ function NotificationTypeIcon({ kind }: { kind: NotificationKind }) {
       return (
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-tint text-success-text"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-tint text-success"
         >
           <CheckCircle2 className="h-5 w-5" />
         </span>
@@ -267,7 +267,7 @@ function NotificationTypeIcon({ kind }: { kind: NotificationKind }) {
       return (
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning-tint text-warning-text"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-attention-bg text-attention-text"
         >
           <Coins className="h-5 w-5" />
         </span>
@@ -578,7 +578,7 @@ export function UserNotificationsClient({
                             <span
                               className={cn(
                                 "inline-flex items-center gap-0.5 text-[13px] font-bold tabular-nums",
-                                item.coinsPositive ? "text-success-text" : "text-ink"
+                                item.coinsPositive ? "text-success" : "text-ink"
                               )}
                             >
                               {item.coinsPositive ? `+${item.coins}` : item.coins}
