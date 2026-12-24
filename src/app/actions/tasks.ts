@@ -41,6 +41,39 @@ export async function submitProofAction(input: {
   }
 
   const supabase = await createClient();
+
+  // Enforce task proof_type requirement on the server
+  const { data: subRow } = await supabase
+    .from("task_submissions")
+    .select("task_id, user_id")
+    .eq("id", input.submissionId)
+    .maybeSingle();
+
+  if (subRow && subRow.user_id === user.id) {
+    const { data: taskRow } = await supabase
+      .from("tasks")
+      .select("proof_type")
+      .eq("id", subRow.task_id)
+      .maybeSingle();
+
+    const proofType = taskRow?.proof_type;
+    const hasText = Boolean((input.proofText || "").trim());
+    const hasImage = Boolean((input.proofPath || "").trim());
+
+    if (proofType === "text" && !hasText) {
+      return { success: false, error: "This task requires a text answer." };
+    }
+    if (proofType === "screenshot" && !hasImage) {
+      return { success: false, error: "This task requires a screenshot image." };
+    }
+    if (proofType === "both" && (!hasText || !hasImage)) {
+      return {
+        success: false,
+        error: "This task requires both a text answer and a screenshot image.",
+      };
+    }
+  }
+
   const { data, error } = await supabase.rpc("submit_proof", {
     p_submission_id: input.submissionId,
     p_proof_path: input.proofPath || "",
