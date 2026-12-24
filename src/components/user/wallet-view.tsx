@@ -393,7 +393,7 @@ export function WalletView({
       </div>
 
       {/* 1. Balance panel (left) + 2x2 summary figures (right) */}
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid items-start gap-4 lg:grid-cols-12">
         <Card className="flex flex-col justify-between gap-4 border-[#D49B06] bg-gradient-to-br from-[#FDE68A] via-[#FACC15] to-[#EAB308] p-5 text-[#231900] shadow-sm sm:p-6 lg:col-span-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">

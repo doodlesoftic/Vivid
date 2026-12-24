@@ -304,7 +304,7 @@ export function TaskDetailClient({
         />
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           <Card className="overflow-hidden p-0">
             <div className="flex h-60 items-center justify-center border-b border-border-subtle bg-background sm:h-72">

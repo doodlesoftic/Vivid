@@ -946,7 +946,7 @@ export function AdminDashboardClient({
       </section>
 
       {/* 4. Charts (2/3) + Recent activity (1/3) */}
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid items-start gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-8">
           <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -1157,7 +1157,7 @@ export function AdminDashboardClient({
       </Card>
 
       {/* 6. More insights */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-[17px]">Top tasks</CardTitle>

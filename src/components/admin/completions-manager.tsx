@@ -444,7 +444,7 @@ export function CompletionsManager({
           icon={<CheckCircle2 className="h-8 w-8" />}
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid items-start gap-4 lg:grid-cols-12">
           {/* Queue list (left) */}
           <Card
             className={cn(
