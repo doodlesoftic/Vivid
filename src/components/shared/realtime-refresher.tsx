@@ -43,7 +43,8 @@ export function RealtimeRefresher({
               const isAward =
                 lower.includes("coin") ||
                 lower.includes("reward") ||
-                lower.includes("proof approved");
+                lower.includes("proof approved") ||
+                lower.includes("withdrawal");
               if (!awardsOnly || isAward) {
                 toast.info(row.title, {
                   description: row.body || undefined,

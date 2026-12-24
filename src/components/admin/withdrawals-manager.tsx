@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, Coins, Copy, Wallet, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Clock, Coins, Copy, Wallet, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { approveWithdrawalAction, rejectWithdrawalAction } from "@/app/actions/withdrawals";
+import {
+  acceptWithdrawalAction,
+  approveWithdrawalAction,
+  rejectWithdrawalAction,
+} from "@/app/actions/withdrawals";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +32,7 @@ export interface AdminWithdrawalItem {
   userEmail: string;
   amount: number;
   upiId: string;
-  status: "pending" | "paid" | "rejected";
+  status: "pending" | "accepted" | "paid" | "rejected";
   adminNote: string | null;
   createdAt: string;
   reviewedAt: string | null;
@@ -36,12 +40,26 @@ export interface AdminWithdrawalItem {
 
 export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<"pending" | "paid" | "rejected" | "all">("pending");
+  const [filter, setFilter] = useState<"pending" | "accepted" | "paid" | "rejected" | "all">(
+    "pending"
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<AdminWithdrawalItem | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
   const filtered = items.filter((i) => filter === "all" || i.status === filter);
+
+  const handleAccept = async (item: AdminWithdrawalItem) => {
+    setBusyId(item.id);
+    const res = await acceptWithdrawalAction({ requestId: item.id });
+    setBusyId(null);
+    if (!res.success) {
+      toast.error(res.error || "Could not accept withdrawal.");
+      return;
+    }
+    toast.success(`Accepted ${item.userName}'s request for ${formatCoins(item.amount)} coins`);
+    router.refresh();
+  };
 
   const handleMarkPaid = async (item: AdminWithdrawalItem) => {
     setBusyId(item.id);
@@ -51,7 +69,7 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
       toast.error(res.error || "Could not mark withdrawal as paid.");
       return;
     }
-    toast.success(`Marked ${formatCoins(item.amount)} coins paid to ${item.userName}`);
+    toast.success(`Marked ${formatCoins(item.amount)} coins paid to ${item.userName}'s UPI`);
     router.refresh();
   };
 
@@ -67,23 +85,29 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
       toast.error(res.error || "Could not reject withdrawal.");
       return;
     }
-    toast.success("Withdrawal rejected");
+    toast.success(
+      `Rejected and refunded ${formatCoins(rejectTarget.amount)} coins back to ${rejectTarget.userName}`
+    );
     setRejectTarget(null);
     setRejectReason("");
     router.refresh();
   };
 
+  const countFor = (key: typeof filter) =>
+    key === "all" ? items.length : items.filter((i) => i.status === key).length;
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Withdrawals"
-        description="Review user payout requests, copy their UPI ID, and mark requests paid once transferred."
+        description="Requested coins are already deducted from the user's wallet. Accept, mark paid after transferring to UPI, or reject to refund all coins back."
       />
 
       <div className="flex flex-wrap gap-2">
         {(
           [
             { key: "pending", label: "Pending" },
+            { key: "accepted", label: "Accepted" },
             { key: "paid", label: "Paid" },
             { key: "rejected", label: "Rejected" },
             { key: "all", label: "All" },
@@ -95,7 +119,7 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
             variant={filter === tab.key ? "primary" : "secondary"}
             onClick={() => setFilter(tab.key)}
           >
-            {tab.label}
+            {tab.label} ({countFor(tab.key)})
           </Button>
         ))}
       </div>
@@ -119,6 +143,12 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
                         Paid
                       </Badge>
                     )}
+                    {item.status === "accepted" && (
+                      <Badge className="border border-blue-200 bg-blue-50 font-semibold text-blue-700">
+                        <Check aria-hidden="true" />
+                        Accepted
+                      </Badge>
+                    )}
                     {item.status === "pending" && (
                       <Badge variant="primary">
                         <Clock aria-hidden="true" />
@@ -128,7 +158,7 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
                     {item.status === "rejected" && (
                       <Badge variant="error">
                         <XCircle aria-hidden="true" />
-                        Rejected
+                        Rejected (refunded)
                       </Badge>
                     )}
                     <Badge variant="accent">
@@ -168,15 +198,25 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
                   )}
                 </div>
 
-                {item.status === "pending" && (
+                {(item.status === "pending" || item.status === "accepted") && (
                   <div className="flex shrink-0 flex-wrap gap-2">
+                    {item.status === "pending" && (
+                      <Button
+                        variant="secondary"
+                        isLoading={busyId === item.id}
+                        onClick={() => void handleAccept(item)}
+                      >
+                        <Check aria-hidden="true" />
+                        Accept
+                      </Button>
+                    )}
                     <Button
                       variant="primary"
                       isLoading={busyId === item.id}
                       onClick={() => void handleMarkPaid(item)}
                     >
                       <CheckCircle2 aria-hidden="true" />
-                      Mark paid
+                      Paid
                     </Button>
                     <Button
                       variant="destructive"
@@ -200,10 +240,11 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
       <Dialog open={Boolean(rejectTarget)} onOpenChange={(open) => !open && setRejectTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject withdrawal request</DialogTitle>
+            <DialogTitle>Reject &amp; refund withdrawal</DialogTitle>
             <DialogDescription>
-              Provide a reason for rejecting {rejectTarget?.userName}&apos;s request of{" "}
-              {formatCoins(rejectTarget?.amount || 0)} coins. No coins will be deducted.
+              Rejecting {rejectTarget?.userName}&apos;s request will automatically credit back{" "}
+              <strong>{formatCoins(rejectTarget?.amount || 0)} coins</strong> to their wallet and
+              notify them that the request is rejected.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -225,7 +266,7 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
               isLoading={Boolean(busyId)}
               onClick={() => void handleReject()}
             >
-              Confirm reject
+              Reject &amp; refund coins
             </Button>
           </DialogFooter>
         </DialogContent>

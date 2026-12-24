@@ -18,7 +18,7 @@ export default async function UserPortalLayout({
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .eq("is_read", false)
-      .or("title.ilike.%coin%,title.ilike.%reward%,title.ilike.%proof approved%"),
+      .or("title.ilike.%coin%,title.ilike.%reward%,title.ilike.%proof approved%,title.ilike.%withdrawal%"),
     supabase
       .from("wallet_transactions")
       .select("amount")

@@ -10,7 +10,7 @@ export default async function UserNotificationsPage() {
     .from("notifications")
     .select("id, title, body, is_read, created_at")
     .eq("user_id", user.id)
-    .or("title.ilike.%coin%,title.ilike.%reward%,title.ilike.%proof approved%")
+    .or("title.ilike.%coin%,title.ilike.%reward%,title.ilike.%proof approved%,title.ilike.%withdrawal%")
     .order("created_at", { ascending: false })
     .limit(50);
 

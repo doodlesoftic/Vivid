@@ -42,7 +42,7 @@ export interface WalletLedgerRow {
   taskId: string | null;
   taskTitle: string | null;
   amount: number;
-  type: "task_reward" | "admin_credit" | "admin_deduct" | "withdrawal";
+  type: "task_reward" | "admin_credit" | "admin_deduct" | "withdrawal" | "withdrawal_refund";
   note: string;
   createdAt: string;
 }
@@ -51,7 +51,7 @@ export interface WithdrawalRow {
   id: string;
   amount: number;
   upiId: string;
-  status: "pending" | "paid" | "rejected";
+  status: "pending" | "accepted" | "paid" | "rejected";
   adminNote: string | null;
   createdAt: string;
   reviewedAt: string | null;
@@ -78,6 +78,8 @@ function typeLabel(type: WalletLedgerRow["type"]): string {
       return "Admin deduction";
     case "withdrawal":
       return "Withdrawal";
+    case "withdrawal_refund":
+      return "Withdrawal refund";
   }
 }
 
@@ -132,15 +134,16 @@ export function WalletView({
     router.refresh();
   };
 
+  // Coins are deducted immediately upon requesting withdrawal, so available wallet balance is already exact
   const pendingWithdrawTotal = useMemo(
     () =>
       withdrawals
-        .filter((w) => w.status === "pending")
+        .filter((w) => w.status === "pending" || w.status === "accepted")
         .reduce((sum, w) => sum + w.amount, 0),
     [withdrawals]
   );
 
-  const withdrawableBalance = Math.max(0, balance - pendingWithdrawTotal);
+  const withdrawableBalance = Math.max(0, balance);
 
   const earnedThisMonth = useMemo(() => {
     const now = new Date();
@@ -425,6 +428,12 @@ export function WalletView({
                         Paid
                       </Badge>
                     )}
+                    {w.status === "accepted" && (
+                      <Badge className="border border-blue-200 bg-blue-50 font-semibold text-blue-700">
+                        <Clock aria-hidden="true" />
+                        Accepted
+                      </Badge>
+                    )}
                     {w.status === "pending" && (
                       <Badge variant="primary">
                         <Clock aria-hidden="true" />
@@ -442,7 +451,26 @@ export function WalletView({
                     UPI: <strong className="text-ink">{w.upiId}</strong> ·{" "}
                     {formatDateTime(w.createdAt)}
                   </p>
-                  {w.adminNote && (
+                  {w.status === "paid" && (
+                    <p className="rounded-[8px] border border-success/25 bg-success-tint px-3 py-1.5 text-[13px] font-medium text-success">
+                      The coins/money ({formatCoins(w.amount)} coins) have been credited to your
+                      UPI ID <strong>{w.upiId}</strong>. Please check.
+                    </p>
+                  )}
+                  {w.status === "accepted" && (
+                    <p className="rounded-[8px] border border-blue-200 bg-blue-50 px-3 py-1.5 text-[13px] font-medium text-blue-700">
+                      Your request was accepted and payout to <strong>{w.upiId}</strong> is in
+                      progress.
+                    </p>
+                  )}
+                  {w.status === "rejected" && (
+                    <p className="rounded-[8px] border border-error-text/25 bg-error-tint px-3 py-1.5 text-[13px] font-medium text-error-text">
+                      Request is rejected. <strong>{formatCoins(w.amount)} coins</strong> have been
+                      credited back to your wallet.
+                      {w.adminNote ? ` Reason: ${w.adminNote}` : ""}
+                    </p>
+                  )}
+                  {w.adminNote && w.status !== "rejected" && (
                     <p className="text-[12px] text-muted-text">
                       Note: <span className="text-ink">{w.adminNote}</span>
                     </p>

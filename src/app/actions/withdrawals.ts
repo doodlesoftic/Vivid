@@ -47,6 +47,31 @@ export async function requestWithdrawalAction(input: {
   return { success: true };
 }
 
+export async function acceptWithdrawalAction(input: {
+  requestId: string;
+  note?: string;
+}): Promise<WithdrawalActionResult> {
+  const admin = await getSessionUser();
+  if (!admin || admin.role !== "admin") {
+    return { success: false, error: "Admin access required." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("accept_withdrawal", {
+    p_request_id: input.requestId,
+    p_note: (input.note || "").trim(),
+  });
+
+  if (error) return { success: false, error: error.message };
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/withdrawals");
+  revalidatePath("/wallet");
+  revalidatePath("/home");
+  revalidatePath("/notifications");
+  return { success: true };
+}
+
 export async function approveWithdrawalAction(input: {
   requestId: string;
   note?: string;
