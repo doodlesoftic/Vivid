@@ -307,31 +307,31 @@ export function UserHomeClient({
                   key={step.label}
                   href={step.href}
                   className={cn(
-                    "group relative flex min-h-[68px] flex-1 items-center gap-3 rounded-[12px] px-4 py-3 transition-colors duration-150 hover:bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean",
+                    "group relative flex min-h-[68px] flex-1 items-center gap-3 rounded-[12px] px-4 py-3 transition-colors duration-150 hover:bg-aegean hover:text-white hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean",
                     isZero && "opacity-60"
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-background",
+                      "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-background transition-colors duration-150 group-hover:bg-white/20 group-hover:text-white",
                       step.activeCls
                     )}
                   >
                     <step.Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[22px] font-bold leading-none text-ink tabular-nums">
+                    <p className="text-[22px] font-bold leading-none text-ink tabular-nums transition-colors duration-150 group-hover:text-white">
                       {step.count}
                     </p>
-                    <p className="mt-1 whitespace-nowrap text-[12px] font-medium text-muted-text">
+                    <p className="mt-1 whitespace-nowrap text-[12px] font-medium text-muted-text transition-colors duration-150 group-hover:text-white/90">
                       {step.label}
                     </p>
                   </div>
                   {idx < flowSteps.length - 1 && (
                     <ChevronRight
                       aria-hidden="true"
-                      className="ml-auto hidden h-4 w-4 shrink-0 text-border-subtle lg:block"
+                      className="ml-auto hidden h-4 w-4 shrink-0 text-border-subtle transition-colors duration-150 group-hover:text-white/80 lg:block"
                     />
                   )}
                 </Link>
@@ -344,29 +344,41 @@ export function UserHomeClient({
         <Link
           href="/my-tasks?tab=rejected"
           className={cn(
-            "flex min-h-[68px] items-center justify-between gap-3 rounded-[16px] border px-5 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean lg:min-w-[230px]",
+            "group flex min-h-[68px] items-center justify-between gap-3 rounded-[16px] border px-5 py-3 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean lg:min-w-[230px]",
             counts.rejected > 0
               ? "border-error-text/30 bg-error-tint hover:border-error-text"
-              : "border-border-subtle bg-surface opacity-60 hover:bg-background"
+              : "border-border-subtle bg-surface opacity-60 hover:border-aegean hover:bg-aegean hover:text-white hover:opacity-100"
           )}
         >
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
               className={cn(
-                "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
+                "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors duration-150",
                 counts.rejected > 0
                   ? "bg-error-text/15 text-error-text"
-                  : "bg-background text-muted-text"
+                  : "bg-background text-muted-text group-hover:bg-white/20 group-hover:text-white"
               )}
             >
               <XCircle className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-[22px] font-bold leading-none text-ink tabular-nums">
+              <p
+                className={cn(
+                  "text-[22px] font-bold leading-none text-ink tabular-nums transition-colors duration-150",
+                  counts.rejected === 0 && "group-hover:text-white"
+                )}
+              >
                 {counts.rejected}
               </p>
-              <p className="mt-1 text-[12px] font-medium text-muted-text">Rejected</p>
+              <p
+                className={cn(
+                  "mt-1 text-[12px] font-medium text-muted-text transition-colors duration-150",
+                  counts.rejected === 0 && "group-hover:text-white/90"
+                )}
+              >
+                Rejected
+              </p>
             </div>
           </div>
           {counts.rejected > 0 && (

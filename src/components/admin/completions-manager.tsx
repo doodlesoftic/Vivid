@@ -127,6 +127,8 @@ export function CompletionsManager({
   const [taskFilter, setTaskFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [expandedProofId, setExpandedProofId] = useState<string | null>(null);
+  const [showInstructions, setShowInstructions] = useState(false);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
   const [busy, setBusy] = useState(false);
@@ -624,45 +626,70 @@ export function CompletionsManager({
                     );
                   })()}
 
-                  {/* Task instructions + submitted proof side by side */}
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-text">
-                        Task instructions
-                      </h3>
-                      {activeItem.taskInstructions.length > 0 ? (
-                        <ol className="list-decimal space-y-1 pl-5 text-[13px] text-ink/90">
-                          {activeItem.taskInstructions.map((step, i) => (
-                            <li key={i}>{step}</li>
-                          ))}
-                        </ol>
-                      ) : (
-                        <p className="text-[13px] text-muted-text">No step list provided.</p>
-                      )}
-                    </div>
+                  {/* Full-width Submitted Proof with Read more + Collapsible Task Instructions */}
+                  <div className="space-y-4">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-text">
+                          Submitted proof
+                        </h3>
+                        {activeItem.proofText && (
+                          <span className="text-[11px] tabular-nums text-muted-text">
+                            {activeItem.proofText.trim().split(/\s+/).length} words
+                          </span>
+                        )}
+                      </div>
 
-                    <div className="space-y-3">
-                      <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-text">
-                        Submitted proof
-                      </h3>
                       {activeItem.proofText ? (
-                        <div className="space-y-2">
-                          <p className="whitespace-pre-wrap break-words rounded-[10px] border border-border-subtle bg-background/60 p-3 text-[13px] text-ink">
-                            {activeItem.proofText}
-                          </p>
-                          {extractUrls(activeItem.proofText).map((url) => (
-                            <a
-                              key={url}
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex max-w-full items-center gap-1.5 text-[12px] font-semibold text-aegean hover:underline"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span className="truncate">{url}</span>
-                            </a>
-                          ))}
-                        </div>
+                        (() => {
+                          const isLong = activeItem.proofText.length > 420;
+                          const isExpanded = expandedProofId === activeItem.id;
+                          return (
+                            <div className="space-y-2">
+                              <div className="relative rounded-[10px] border border-border-subtle bg-background/60 p-4">
+                                <p
+                                  className={cn(
+                                    "whitespace-pre-wrap break-words text-[14px] leading-relaxed text-ink",
+                                    isLong && !isExpanded && "max-h-[190px] overflow-hidden"
+                                  )}
+                                >
+                                  {activeItem.proofText}
+                                </p>
+                                {isLong && !isExpanded && (
+                                  <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 rounded-b-[10px] bg-gradient-to-t from-background via-background/85 to-transparent"
+                                  />
+                                )}
+                              </div>
+
+                              {isLong && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedProofId(isExpanded ? null : activeItem.id)
+                                  }
+                                  className="inline-flex min-h-[36px] items-center rounded-[8px] border border-aegean/30 bg-aegean-tint/50 px-3.5 text-[13px] font-semibold text-aegean transition-colors hover:bg-aegean hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean"
+                                >
+                                  {isExpanded ? "Show less" : "Read more"}
+                                </button>
+                              )}
+
+                              {extractUrls(activeItem.proofText).map((url) => (
+                                <a
+                                  key={url}
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex max-w-full items-center gap-1.5 text-[12px] font-semibold text-aegean hover:underline"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{url}</span>
+                                </a>
+                              ))}
+                            </div>
+                          );
+                        })()
                       ) : (
                         <p className="text-[13px] text-muted-text">No text submitted.</p>
                       )}
@@ -689,6 +716,34 @@ export function CompletionsManager({
                           <FileImage className="h-4 w-4" aria-hidden="true" />
                           No image uploaded
                         </p>
+                      )}
+                    </div>
+
+                    <div className="rounded-[10px] border border-border-subtle bg-surface">
+                      <button
+                        type="button"
+                        onClick={() => setShowInstructions((v) => !v)}
+                        className="flex w-full items-center justify-between px-4 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-text hover:text-ink"
+                      >
+                        <span>
+                          Task instructions ({activeItem.taskInstructions.length})
+                        </span>
+                        <span className="text-[12px] font-semibold normal-case text-aegean">
+                          {showInstructions ? "Hide" : "Show"}
+                        </span>
+                      </button>
+                      {showInstructions && (
+                        <div className="border-t border-border-subtle px-4 py-3">
+                          {activeItem.taskInstructions.length > 0 ? (
+                            <ol className="list-decimal space-y-1 pl-5 text-[13px] leading-relaxed text-ink/90">
+                              {activeItem.taskInstructions.map((step, i) => (
+                                <li key={i}>{step}</li>
+                              ))}
+                            </ol>
+                          ) : (
+                            <p className="text-[13px] text-muted-text">No step list provided.</p>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>

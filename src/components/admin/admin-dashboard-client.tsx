@@ -945,52 +945,127 @@ export function AdminDashboardClient({
         </Link>
       </section>
 
-      {/* 4. Charts (2/3) + Recent activity (1/3) */}
+      {/* 4. Left (2/3): Platform activity + Review queue | Right (1/3): Recent activity */}
       <div className="grid items-start gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-8">
-          <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle className="text-[17px]">Platform activity</CardTitle>
-              <CardDescription>
-                {formatCoins(chartTotal)}{" "}
-                {chartMetric === "completions"
-                  ? pluralize(chartTotal, "completion")
-                  : chartMetric === "signups"
-                    ? pluralize(chartTotal, "signup")
-                    : "coins"}{" "}
-                in last {rangeDays} {pluralize(rangeDays, "day")}
-              </CardDescription>
-            </div>
+        <div className="space-y-4 lg:col-span-8">
+          <Card>
+            <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <CardTitle className="text-[17px]">Platform activity</CardTitle>
+                <CardDescription>
+                  {formatCoins(chartTotal)}{" "}
+                  {chartMetric === "completions"
+                    ? pluralize(chartTotal, "completion")
+                    : chartMetric === "signups"
+                      ? pluralize(chartTotal, "signup")
+                      : "coins"}{" "}
+                  in last {rangeDays} {pluralize(rangeDays, "day")}
+                </CardDescription>
+              </div>
 
-            <div className="flex flex-wrap gap-1 rounded-[9px] border border-border-subtle bg-background p-1">
-              {(
-                [
-                  { key: "completions", label: "Completions" },
-                  { key: "signups", label: "Signups" },
-                  { key: "coins_issued", label: "Coins issued" },
-                  { key: "coins_paid", label: "Coins paid" },
-                ] as Array<{ key: ChartMetric; label: string }>
-              ).map((m) => (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={() => setChartMetric(m.key)}
-                  className={cn(
-                    "rounded-[6px] px-2.5 py-1 text-[12px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean",
-                    chartMetric === m.key
-                      ? "bg-surface text-aegean shadow-xs"
-                      : "text-muted-text hover:text-ink"
-                  )}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className="pt-1">
-            <CompletionsChart data={chartData} metric={chartMetric} rangeDays={rangeDays} />
-          </CardContent>
-        </Card>
+              <div className="flex flex-wrap gap-1 rounded-[9px] border border-border-subtle bg-background p-1">
+                {(
+                  [
+                    { key: "completions", label: "Completions" },
+                    { key: "signups", label: "Signups" },
+                    { key: "coins_issued", label: "Coins issued" },
+                    { key: "coins_paid", label: "Coins paid" },
+                  ] as Array<{ key: ChartMetric; label: string }>
+                ).map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => setChartMetric(m.key)}
+                    className={cn(
+                      "rounded-[6px] px-2.5 py-1 text-[12px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean",
+                      chartMetric === m.key
+                        ? "bg-surface text-aegean shadow-xs"
+                        : "text-muted-text hover:text-ink"
+                    )}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </CardHeader>
+            <CardContent className="pt-1">
+              <CompletionsChart data={chartData} metric={chartMetric} rangeDays={rangeDays} />
+            </CardContent>
+          </Card>
+
+          {/* 5. Review Queue stacked directly below Platform activity */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <div>
+                <CardTitle className="text-[17px]">Review queue</CardTitle>
+                <CardDescription>5 oldest submitted proofs waiting for action.</CardDescription>
+              </div>
+              <Link
+                href="/admin/completions"
+                className="text-[13px] font-semibold text-aegean hover:underline"
+              >
+                View all
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {pendingProofs.length === 0 ? (
+                <p className="py-5 text-center text-[13px] text-muted-text">
+                  All proofs have been reviewed.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[13px]">
+                    <thead>
+                      <tr className="border-b border-border-subtle text-[12px] text-muted-text">
+                        <th className="pb-2 pr-3 font-medium">User</th>
+                        <th className="pb-2 pr-3 font-medium">Task</th>
+                        <th className="pb-2 pr-4 text-right font-medium">Coins</th>
+                        <th className="pb-2 pr-3 font-medium">Waiting</th>
+                        <th className="pb-2 text-right font-medium">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle">
+                      {pendingProofs.slice(0, 5).map((s) => {
+                        const u = userMap.get(s.user_id);
+                        const t = taskMap.get(s.task_id);
+                        return (
+                          <tr key={s.id} className="hover:bg-background/50">
+                            <td className="py-3 pr-3 font-semibold text-ink">
+                              {u?.full_name || "User"}
+                            </td>
+                            <td className="max-w-[220px] truncate py-3 pr-3 text-muted-text">
+                              {t?.title || "Task"}
+                            </td>
+                            <td className="py-3 pr-4 text-right font-semibold tabular-nums text-terracotta">
+                              +{formatCoins(t?.coin_reward || 0)}
+                            </td>
+                            <td className="whitespace-nowrap py-3 pr-3 text-muted-text">
+                              {formatRelative(s.submitted_at || s.started_at, nowMs)}
+                            </td>
+                            <td className="py-3 text-right">
+                              <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                onClick={() => {
+                                  setReviewSub(s);
+                                  setRejectMode(false);
+                                  setRejectReason("");
+                                }}
+                              >
+                                Review
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
 
         <Card className="flex flex-col lg:col-span-4">
           <CardHeader className="pb-2">
@@ -1082,79 +1157,6 @@ export function AdminDashboardClient({
           </CardContent>
         </Card>
       </div>
-
-      {/* 5. Review Queue (5 oldest pending proofs) */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
-          <div>
-            <CardTitle className="text-[17px]">Review queue</CardTitle>
-            <CardDescription>5 oldest submitted proofs waiting for action.</CardDescription>
-          </div>
-          <Link
-            href="/admin/completions"
-            className="text-[13px] font-semibold text-aegean hover:underline"
-          >
-            View all
-          </Link>
-        </CardHeader>
-        <CardContent>
-          {pendingProofs.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-muted-text">
-              All proofs have been reviewed.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
-                <thead>
-                  <tr className="border-b border-border-subtle text-[12px] text-muted-text">
-                    <th className="pb-2 font-medium">User</th>
-                    <th className="pb-2 font-medium">Task</th>
-                    <th className="pb-2 text-right font-medium">Coins</th>
-                    <th className="pb-2 font-medium">Waiting</th>
-                    <th className="pb-2 text-right font-medium">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-subtle">
-                  {pendingProofs.slice(0, 5).map((s) => {
-                    const u = userMap.get(s.user_id);
-                    const t = taskMap.get(s.task_id);
-                    return (
-                      <tr key={s.id} className="hover:bg-background/50">
-                        <td className="py-3 pr-3 font-semibold text-ink">
-                          {u?.full_name || "User"}
-                        </td>
-                        <td className="max-w-[260px] truncate py-3 pr-3 text-muted-text">
-                          {t?.title || "Task"}
-                        </td>
-                        <td className="py-3 pr-3 text-right font-semibold tabular-nums text-terracotta">
-                          +{formatCoins(t?.coin_reward || 0)}
-                        </td>
-                        <td className="py-3 pr-3 text-muted-text">
-                          {formatRelative(s.submitted_at || s.started_at, nowMs)}
-                        </td>
-                        <td className="py-3 text-right">
-                          <Button
-                            type="button"
-                            variant="primary"
-                            size="sm"
-                            onClick={() => {
-                              setReviewSub(s);
-                              setRejectMode(false);
-                              setRejectReason("");
-                            }}
-                          >
-                            Review
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
       {/* 6. More insights */}
       <div className="grid items-start gap-4 lg:grid-cols-2">
