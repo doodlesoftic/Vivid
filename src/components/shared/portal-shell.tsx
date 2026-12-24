@@ -79,7 +79,15 @@ export function PortalShell({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const avatarMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!avatarMenuOpen) return;
@@ -112,8 +120,13 @@ export function PortalShell({
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Horizontal Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/15 bg-aegean text-white">
-        <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <header
+        className={cn(
+          "sticky top-0 z-30 border-b border-white/15 bg-aegean text-white transition-shadow duration-200",
+          scrolled && "shadow-md"
+        )}
+      >
+        <div className="mx-auto flex h-[68px] w-full max-w-[1216px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Left: Brand Logo */}
           <div className="flex shrink-0 items-center">
             <Link
@@ -140,7 +153,7 @@ export function PortalShell({
                   prefetch={true}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-[8px] px-3 py-2 text-[14px] font-medium leading-none transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
+                    "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium leading-none transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
                     active
                       ? "bg-white text-aegean font-semibold"
                       : "text-white/90 hover:bg-white/15 hover:text-white"
@@ -150,10 +163,7 @@ export function PortalShell({
                   <span className="whitespace-nowrap">{item.label}</span>
                   {showBadge && (
                     <span
-                      className={cn(
-                        "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold leading-none tabular-nums",
-                        active ? "bg-aegean text-white" : "bg-white text-aegean"
-                      )}
+                      className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B42318] px-1.5 text-[11px] font-bold leading-none text-white tabular-nums"
                     >
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
@@ -366,9 +376,9 @@ export function PortalShell({
         </DialogPrimitive.Root>
       )}
 
-      {/* Main Content — shares the exact same 1280px container & horizontal padding */}
+      {/* Main Content — shares the exact same 1216px container & horizontal padding */}
       <main className={cn("min-w-0 flex-1", showUserChrome && "pb-20 lg:pb-0")}>
-        <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-[1216px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </div>
       </main>
