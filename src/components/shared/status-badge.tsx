@@ -56,7 +56,7 @@ export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) 
       return (
         <Badge variant="success">
           <CheckCircle2 aria-hidden="true" />
-          Approved
+          Completed
         </Badge>
       );
     case "under_review":
