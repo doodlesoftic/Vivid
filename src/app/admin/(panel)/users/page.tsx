@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import {
   UsersManager,
   type AdminUserSubmission,
   type AdminUserTransaction,
+  type AdminUserWithdrawal,
 } from "@/components/admin/users-manager";
 import { requireAdminUser, type PublicProfile } from "@/lib/auth";
 import type { AccountStatus, SubmissionStatus, UserRole } from "@/lib/constants";
@@ -11,7 +13,7 @@ export default async function AdminUsersPage() {
   await requireAdminUser();
   const supabase = await createClient();
 
-  const [profilesRes, txnsRes, subsRes, tasksRes] = await Promise.all([
+  const [profilesRes, txnsRes, subsRes, tasksRes, withdrawalsRes] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, full_name, phone, email, upi_id, role, status, status_reason, created_at")
@@ -26,6 +28,10 @@ export default async function AdminUsersPage() {
       .select("id, task_id, user_id, status, reject_reason, started_at, submitted_at, reviewed_at")
       .order("started_at", { ascending: false }),
     supabase.from("tasks").select("id, title, coin_reward"),
+    supabase
+      .from("withdrawal_requests")
+      .select("id, user_id, amount, upi_id, status, admin_note, created_at, reviewed_at")
+      .order("created_at", { ascending: false }),
   ]);
 
   const initialError =
@@ -33,6 +39,7 @@ export default async function AdminUsersPage() {
     txnsRes.error?.message ||
     subsRes.error?.message ||
     tasksRes.error?.message ||
+    withdrawalsRes.error?.message ||
     null;
 
   const balanceMap = new Map<string, number>();
@@ -66,6 +73,17 @@ export default async function AdminUsersPage() {
     };
   });
 
+  const withdrawals: AdminUserWithdrawal[] = (withdrawalsRes.data ?? []).map((w) => ({
+    id: w.id,
+    userId: w.user_id,
+    amount: Number(w.amount || 0),
+    upiId: w.upi_id,
+    status: w.status as AdminUserWithdrawal["status"],
+    adminNote: w.admin_note,
+    createdAt: w.created_at,
+    reviewedAt: w.reviewed_at,
+  }));
+
   const users: PublicProfile[] = (profilesRes.data ?? []).map((p) => ({
     id: p.id,
     fullName: p.full_name,
@@ -79,12 +97,18 @@ export default async function AdminUsersPage() {
     balance: balanceMap.get(p.id) || 0,
   }));
 
+  const serverNowMs = new Date().getTime();
+
   return (
-    <UsersManager
-      initialUsers={users}
-      initialTransactions={txns}
-      initialSubmissions={submissions}
-      initialError={initialError}
-    />
+    <Suspense>
+      <UsersManager
+        initialUsers={users}
+        initialTransactions={txns}
+        initialSubmissions={submissions}
+        initialWithdrawals={withdrawals}
+        serverNowMs={serverNowMs}
+        initialError={initialError}
+      />
+    </Suspense>
   );
 }
