@@ -10,7 +10,7 @@ export default async function UserWalletPage() {
   const user = await requireApprovedUser();
   const supabase = await createClient();
 
-  const [{ data: rows }, { data: subs }, { data: withdrawalsData }] = await Promise.all([
+  const [txnsRes, subsRes, withdrawalsRes] = await Promise.all([
     supabase
       .from("wallet_transactions")
       .select("id, submission_id, amount, type, note, created_at")
@@ -27,19 +27,23 @@ export default async function UserWalletPage() {
       .order("created_at", { ascending: false }),
   ]);
 
-  const taskIds = Array.from(new Set((subs ?? []).map((s) => s.task_id)));
-  const { data: tasks } = taskIds.length
+  const initialError =
+    txnsRes.error?.message || subsRes.error?.message || withdrawalsRes.error?.message || null;
+
+  const subs = subsRes.data ?? [];
+  const taskIds = Array.from(new Set(subs.map((s) => s.task_id)));
+  const tasksRes = taskIds.length
     ? await supabase.from("tasks").select("id, title, coin_reward").in("id", taskIds)
-    : { data: [] as Array<{ id: string; title: string; coin_reward: number }> };
+    : { data: [] as Array<{ id: string; title: string; coin_reward: number }>, error: null };
 
-  const taskMap = new Map((tasks ?? []).map((t) => [t.id, t]));
-  const subToTaskMap = new Map((subs ?? []).map((s) => [s.id, s.task_id]));
+  const taskMap = new Map((tasksRes.data ?? []).map((t) => [t.id, t]));
+  const subToTaskMap = new Map(subs.map((s) => [s.id, s.task_id]));
 
-  const coinsInReview = (subs ?? [])
+  const coinsInReview = subs
     .filter((s) => s.status === "under_review")
     .reduce((sum, s) => sum + Number(taskMap.get(s.task_id)?.coin_reward || 0), 0);
 
-  const transactions: WalletLedgerRow[] = (rows ?? []).map((t) => {
+  const transactions: WalletLedgerRow[] = (txnsRes.data ?? []).map((t) => {
     const taskId = t.submission_id ? (subToTaskMap.get(t.submission_id) ?? null) : null;
     const taskTitle = taskId ? (taskMap.get(taskId)?.title ?? null) : null;
     return {
@@ -53,7 +57,7 @@ export default async function UserWalletPage() {
     };
   });
 
-  const withdrawals: WithdrawalRow[] = (withdrawalsData ?? []).map((w) => ({
+  const withdrawals: WithdrawalRow[] = (withdrawalsRes.data ?? []).map((w) => ({
     id: w.id,
     amount: Number(w.amount || 0),
     upiId: w.upi_id,
@@ -64,14 +68,21 @@ export default async function UserWalletPage() {
   }));
 
   const balance = transactions.reduce((sum, t) => sum + t.amount, 0);
+  const now = new Date();
+  const monthStartMs = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const earnedThisMonth = transactions
+    .filter((t) => t.amount > 0 && new Date(t.createdAt).getTime() >= monthStartMs)
+    .reduce((sum, t) => sum + t.amount, 0);
 
   return (
     <WalletView
       balance={balance}
       coinsInReview={coinsInReview}
+      earnedThisMonth={earnedThisMonth}
       userUpiId={user.upiId}
       withdrawals={withdrawals}
       transactions={transactions}
+      initialError={initialError || tasksRes.error?.message || null}
     />
   );
 }
