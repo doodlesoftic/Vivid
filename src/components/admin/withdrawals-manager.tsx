@@ -249,6 +249,23 @@ export function WithdrawalsManager({ items }: { items: AdminWithdrawalItem[] }) 
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="wd-reject-reason">Reason (required)</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "Invalid UPI ID",
+                "UPI ID does not match account name",
+                "Bank server issue — please retry",
+                "Verification needed",
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setRejectReason(preset)}
+                  className="rounded-full border border-border-subtle bg-background px-2.5 py-1 text-[12px] font-medium text-muted-text transition-colors hover:border-aegean hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-aegean"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
             <Textarea
               id="wd-reject-reason"
               value={rejectReason}

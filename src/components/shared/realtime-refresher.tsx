@@ -40,12 +40,16 @@ export function RealtimeRefresher({
             const row = payload.new as { user_id?: string; title?: string; body?: string };
             if (row.user_id === userId && row.title) {
               const lower = row.title.toLowerCase();
-              const isAward =
-                lower.includes("coin") ||
-                lower.includes("reward") ||
-                lower.includes("proof approved") ||
-                lower.includes("withdrawal");
-              if (!awardsOnly || isAward) {
+              const isDeletedAdminNotice =
+                lower.includes("deleted") || lower.includes("removed");
+              const isUserNotice =
+                !isDeletedAdminNotice &&
+                (lower.includes("coin") ||
+                  lower.includes("reward") ||
+                  lower.includes("proof") ||
+                  lower.includes("withdrawal") ||
+                  lower.includes("new task"));
+              if (!awardsOnly || isUserNotice) {
                 toast.info(row.title, {
                   description: row.body || undefined,
                 });
