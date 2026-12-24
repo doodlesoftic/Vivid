@@ -23,7 +23,7 @@ export async function requestWithdrawalAction(input: {
   if (!Number.isFinite(amount) || amount <= 0) {
     return { success: false, error: "Enter a valid coin amount greater than zero." };
   }
-  if (!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(upiId)) {
+  if (!/^[a-zA-Z0-9._-]{2,250}@[a-zA-Z0-9]{2,64}$/.test(upiId)) {
     return {
       success: false,
       error: "Enter a valid UPI ID (e.g. name@okicici or 9876543210@ybl).",

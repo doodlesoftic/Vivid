@@ -206,7 +206,7 @@ export async function updateUpiIdAction(upiId: string): Promise<ActionResult> {
   if (!user) return { success: false, error: "Please sign in first." };
 
   const clean = upiId.trim();
-  if (clean && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(clean)) {
+  if (clean && !/^[a-zA-Z0-9._-]{2,250}@[a-zA-Z0-9]{2,64}$/.test(clean)) {
     return { success: false, error: "Enter a valid UPI ID (e.g. name@okicici or 9876543210@ybl)." };
   }
 

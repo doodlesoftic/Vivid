@@ -188,7 +188,7 @@ export function WalletView({
       toast.error(`You can withdraw up to ${formatCoins(withdrawableBalance)} coins.`);
       return;
     }
-    if (!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(withdrawUpi.trim())) {
+    if (!/^[a-zA-Z0-9._-]{2,250}@[a-zA-Z0-9]{2,64}$/.test(withdrawUpi.trim())) {
       toast.error("Enter a valid UPI ID (e.g. name@okicici).");
       return;
     }
